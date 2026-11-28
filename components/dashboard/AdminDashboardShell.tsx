@@ -277,17 +277,32 @@ export function AdminDashboardShell({
               </div>
 
               {/* Ringkasan Unit Pendidikan */}
-              <div className="rounded-2xl border border-navy/10 bg-white p-5 sm:p-6">
-                <h2 className="text-base font-extrabold text-navy-deep">
-                  {isSuperAdmin
-                    ? 'Ringkasan Pendaftar Seluruh Unit Pendidikan'
-                    : 'Pendaftar Unit Pendidikan Anda'}
-                </h2>
-                <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+              <div className="rounded-2xl border border-navy/10 bg-white p-5 sm:p-6 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-navy/10 pb-3 mb-4">
+                  <h2 className="text-base font-extrabold text-navy-deep">
+                    {isSuperAdmin
+                      ? 'Ringkasan & Distribusi Pendaftar Seluruh Unit Pendidikan'
+                      : 'Pendaftar Unit Pendidikan Anda'}
+                  </h2>
+                  <span className="rounded-full bg-navy-soft px-3 py-1 text-xs font-bold text-navy">
+                    Total {stats.total} Pendaftar
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                   {data.units.map((u) => {
-                    const count = data.admissions.filter((a) => a.unit_id === u.id).length;
+                    const count = data.admissions.filter(
+                      (a) =>
+                        a.unit_id === u.id ||
+                        a.unit?.id === u.id ||
+                        a.unit?.slug?.toLowerCase() === u.slug?.toLowerCase() ||
+                        a.unit?.unit_code?.toLowerCase() === u.unit_code?.toLowerCase() ||
+                        (a.unit_id && a.unit_id.toLowerCase().includes(u.slug.toLowerCase()))
+                    ).length;
+                    const percent = stats.total > 0 ? Math.round((count / stats.total) * 100) : 0;
+
                     return (
-                      <div key={u.id} className="rounded-2xl bg-softgray p-4">
+                      <div key={u.id} className="rounded-2xl bg-softgray p-4 border border-navy/5">
                         <div className="flex items-center gap-3">
                           <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-white p-1 ring-1 ring-navy/10">
                             <Image
@@ -298,12 +313,25 @@ export function AdminDashboardShell({
                               className="object-contain"
                             />
                           </div>
-                          <div>
-                            <p className="text-sm font-extrabold text-navy-deep">{u.name}</p>
-                            <p className="text-xs font-bold text-gold-dark mt-0.5">
-                              {count} pendaftar tercatat
-                            </p>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-extrabold text-navy-deep truncate">{u.name}</p>
+                            <div className="flex items-center justify-between mt-1">
+                              <span className="text-xs font-bold text-gold-dark">
+                                {count} pendaftar
+                              </span>
+                              <span className="text-[11px] font-semibold text-slate-500">
+                                {percent}%
+                              </span>
+                            </div>
                           </div>
+                        </div>
+
+                        {/* Progress Bar Grafik Distribusi */}
+                        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                          <div
+                            className="h-full rounded-full bg-navy transition-all duration-500"
+                            style={{ width: `${percent}%` }}
+                          />
                         </div>
                       </div>
                     );

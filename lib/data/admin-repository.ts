@@ -360,7 +360,12 @@ export async function getAdminDashboardData(
   const scopedUnits =
     allowedUnits === 'ALL'
       ? allUnits
-      : allUnits.filter((u) => allowedUnits.includes(u.id));
+      : allUnits.filter(
+          (u) =>
+            allowedUnits.includes(u.id) ||
+            allowedUnits.includes(u.slug) ||
+            allowedUnits.includes(u.unit_code)
+        );
 
   const normalizedAdmissions: AdmissionRecord[] = ((admissionsRes.data ?? []) as Array<Record<string, unknown>>)
     .map((row) => ({

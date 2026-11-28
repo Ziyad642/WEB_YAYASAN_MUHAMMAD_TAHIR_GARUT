@@ -48,14 +48,26 @@ export function ApplicantAuthClient() {
     setSuccess('');
 
     try {
+      let cachedUser: any = null;
+      try {
+        const stored = localStorage.getItem('ymt_applicant_user');
+        if (stored) cachedUser = JSON.parse(stored);
+      } catch {}
+
       const res = await fetch('/api/ppdb/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier: identifier.trim(), password }),
+        body: JSON.stringify({ identifier: identifier.trim(), password, cachedUser }),
       });
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Nomor WhatsApp atau kata sandi tidak cocok.');
+
+      try {
+        if (data.applicant) {
+          localStorage.setItem('ymt_applicant_user', JSON.stringify(data.applicant));
+        }
+      } catch {}
 
       window.location.href = redirectPath;
     } catch (err) {
@@ -84,6 +96,12 @@ export function ApplicantAuthClient() {
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Gagal mendaftar akun.');
+
+      try {
+        if (data.applicant) {
+          localStorage.setItem('ymt_applicant_user', JSON.stringify(data.applicant));
+        }
+      } catch {}
 
       window.location.href = redirectPath;
     } catch (err) {

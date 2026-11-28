@@ -20,7 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AdminDashboardPayload } from '@/lib/data/admin-repository';
 import { formatDateId } from '@/lib/utils';
 import type { AuthSessionProfile, RequiredDocumentConfig } from '@/types/database';
@@ -41,6 +41,13 @@ export function CmsManagementPanel({
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+
+  // Mobile-safe file upload refs
+  const foundationLogoRef = useRef<HTMLInputElement>(null);
+  const foundationHeroRef = useRef<HTMLInputElement>(null);
+  const unitLogoRef = useRef<HTMLInputElement>(null);
+  const unitBannerRef = useRef<HTMLInputElement>(null);
+  const infoThumbnailRef = useRef<HTMLInputElement>(null);
 
   // =========================================================================
   // 1. FOUNDATION SETTINGS STATE (PROFIL YAYASAN)
@@ -282,20 +289,25 @@ export function CmsManagementPanel({
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-bold text-navy">Logo Resmi Yayasan</p>
                 <p className="truncate text-[11px] text-slate-500">{foundationForm.logo_url}</p>
-                <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-navy px-3 py-1 text-[11px] font-bold text-white hover:bg-navy-deep">
+                <input
+                  ref={foundationLogoRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) =>
+                    handleUploadImage(e.target.files?.[0] ?? null, 'foundation', (url) =>
+                      setFoundationForm((f) => ({ ...f, logo_url: url }))
+                    )
+                  }
+                />
+                <button
+                  type="button"
+                  onClick={() => foundationLogoRef.current?.click()}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-navy px-3 py-1 text-[11px] font-bold text-white hover:bg-navy-deep active:scale-95 transition-all"
+                >
                   <Upload className="h-3 w-3" />
                   <span>Ganti Logo</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    onChange={(e) =>
-                      handleUploadImage(e.target.files?.[0] ?? null, 'foundation', (url) =>
-                        setFoundationForm((f) => ({ ...f, logo_url: url }))
-                      )
-                    }
-                  />
-                </label>
+                </button>
               </div>
             </div>
 
@@ -312,20 +324,25 @@ export function CmsManagementPanel({
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-bold text-navy">Banner Utama (Hero)</p>
                 <p className="truncate text-[11px] text-slate-500">{foundationForm.hero_image_url}</p>
-                <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-navy px-3 py-1 text-[11px] font-bold text-white hover:bg-navy-deep">
+                <input
+                  ref={foundationHeroRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) =>
+                    handleUploadImage(e.target.files?.[0] ?? null, 'foundation', (url) =>
+                      setFoundationForm((f) => ({ ...f, hero_image_url: url }))
+                    )
+                  }
+                />
+                <button
+                  type="button"
+                  onClick={() => foundationHeroRef.current?.click()}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-navy px-3 py-1 text-[11px] font-bold text-white hover:bg-navy-deep active:scale-95 transition-all"
+                >
                   <Upload className="h-3 w-3" />
                   <span>Ganti Banner</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    onChange={(e) =>
-                      handleUploadImage(e.target.files?.[0] ?? null, 'foundation', (url) =>
-                        setFoundationForm((f) => ({ ...f, hero_image_url: url }))
-                      )
-                    }
-                  />
-                </label>
+                </button>
               </div>
             </div>
           </div>
@@ -546,20 +563,25 @@ export function CmsManagementPanel({
                 <p className="truncate text-[11px] text-slate-500">
                   {unitDraft.is_logo_placeholder ? 'Logo placeholder' : 'Logo resmi terpasang'}
                 </p>
-                <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-navy px-3 py-1 text-[11px] font-bold text-white hover:bg-navy-deep">
+                <input
+                  ref={unitLogoRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) =>
+                    handleUploadImage(e.target.files?.[0] ?? null, `logos-${activeUnit.slug}`, (url) =>
+                      setUnitDraft((d) => (d ? { ...d, logo_url: url, is_logo_placeholder: false } : d))
+                    )
+                  }
+                />
+                <button
+                  type="button"
+                  onClick={() => unitLogoRef.current?.click()}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-navy px-3 py-1 text-[11px] font-bold text-white hover:bg-navy-deep active:scale-95 transition-all"
+                >
                   <Upload className="h-3 w-3" />
                   <span>Ganti Logo</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    onChange={(e) =>
-                      handleUploadImage(e.target.files?.[0] ?? null, `logos-${activeUnit.slug}`, (url) =>
-                        setUnitDraft((d) => (d ? { ...d, logo_url: url, is_logo_placeholder: false } : d))
-                      )
-                    }
-                  />
-                </label>
+                </button>
               </div>
             </div>
 
@@ -576,20 +598,25 @@ export function CmsManagementPanel({
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-bold text-navy">Foto Utama Sekolah (Banner)</p>
                 <p className="truncate text-[11px] text-slate-500">{unitDraft.banner_image_url}</p>
-                <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-navy px-3 py-1 text-[11px] font-bold text-white hover:bg-navy-deep">
+                <input
+                  ref={unitBannerRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) =>
+                    handleUploadImage(e.target.files?.[0] ?? null, `banner-${activeUnit.slug}`, (url) =>
+                      setUnitDraft((d) => (d ? { ...d, banner_image_url: url } : d))
+                    )
+                  }
+                />
+                <button
+                  type="button"
+                  onClick={() => unitBannerRef.current?.click()}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-navy px-3 py-1 text-[11px] font-bold text-white hover:bg-navy-deep active:scale-95 transition-all"
+                >
                   <Upload className="h-3 w-3" />
                   <span>Ganti Foto Utama</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    onChange={(e) =>
-                      handleUploadImage(e.target.files?.[0] ?? null, `banner-${activeUnit.slug}`, (url) =>
-                        setUnitDraft((d) => (d ? { ...d, banner_image_url: url } : d))
-                      )
-                    }
-                  />
-                </label>
+                </button>
               </div>
             </div>
           </div>
@@ -1185,20 +1212,25 @@ export function CmsManagementPanel({
                     className="object-cover"
                   />
                 </div>
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-softgray px-4 py-2 text-xs font-bold text-navy ring-1 ring-navy/15 hover:bg-slate-200">
+                <input
+                  ref={infoThumbnailRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) =>
+                    handleUploadImage(e.target.files?.[0] ?? null, 'information', (url) =>
+                      setInfoThumbnail(url)
+                    )
+                  }
+                />
+                <button
+                  type="button"
+                  onClick={() => infoThumbnailRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-softgray px-4 py-2 text-xs font-bold text-navy ring-1 ring-navy/15 hover:bg-slate-200 active:scale-95 transition-all"
+                >
                   <Upload className="h-3.5 w-3.5" />
                   <span>Upload Foto / Sampul</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    onChange={(e) =>
-                      handleUploadImage(e.target.files?.[0] ?? null, 'information', (url) =>
-                        setInfoThumbnail(url)
-                      )
-                    }
-                  />
-                </label>
+                </button>
               </div>
 
               <div className="flex items-center gap-2">
@@ -1527,7 +1559,11 @@ export function CmsManagementPanel({
             </h3>
           </div>
           {localUsers.map((u) => {
-            const isProtected = u.email.toLowerCase() === 'admin@yayasanmuhammadtahirgarut.sch.id';
+            const isProtected =
+              u.role_code === 'super_admin' ||
+              u.id === profile.id ||
+              u.email.toLowerCase().includes('ketua@') ||
+              u.email.toLowerCase().includes('admin@yayasan');
             return (
               <div
                 key={u.id}
@@ -1559,19 +1595,25 @@ export function CmsManagementPanel({
                     {u.role_name}
                   </span>
 
-                  {!isProtected && (
+                  {isProtected ? (
+                    <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-500 ring-1 ring-slate-200">
+                      Akun Utama (Dilindungi)
+                    </span>
+                  ) : (
                     <>
                       <button
                         type="button"
                         disabled={saving}
                         onClick={async () => {
                           const nextActive = !u.is_active;
-                          setLocalUsers((prev) =>
-                            prev.map((item) =>
-                              item.id === u.id ? { ...item, is_active: nextActive } : item
-                            )
-                          );
-                          await callCmsApi('users', 'update', { is_active: nextActive }, u.id);
+                          const ok = await callCmsApi('users', 'update', { is_active: nextActive }, u.id);
+                          if (ok) {
+                            setLocalUsers((prev) =>
+                              prev.map((item) =>
+                                item.id === u.id ? { ...item, is_active: nextActive } : item
+                              )
+                            );
+                          }
                         }}
                         title={u.is_active ? 'Nonaktifkan Akun' : 'Aktifkan Akun'}
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${
@@ -1601,8 +1643,10 @@ export function CmsManagementPanel({
                             `Apakah Anda yakin ingin menghapus akun pengelola "${u.full_name}"?`
                           );
                           if (!confirmed) return;
-                          setLocalUsers((prev) => prev.filter((item) => item.id !== u.id));
-                          await callCmsApi('users', 'delete', undefined, u.id);
+                          const ok = await callCmsApi('users', 'delete', undefined, u.id);
+                          if (ok) {
+                            setLocalUsers((prev) => prev.filter((item) => item.id !== u.id));
+                          }
                         }}
                         title="Hapus Akun"
                         className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-600 hover:bg-rose-100"

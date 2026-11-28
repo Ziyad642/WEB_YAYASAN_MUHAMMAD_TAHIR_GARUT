@@ -263,7 +263,9 @@ export function PpdbManagementPanel({
     if (!cleanupTargetUnit) return;
     const targetUnitObj = units.find((u) => u.id === cleanupTargetUnit);
     const unitName = targetUnitObj?.name ?? 'Unit Terpilih';
-    const count = admissions.filter((a) => a.unit_id === cleanupTargetUnit).length;
+    const count = admissions.filter(
+      (a) => a.unit_id === cleanupTargetUnit || a.unit?.id === cleanupTargetUnit || a.unit?.slug === cleanupTargetUnit
+    ).length;
 
     if (count === 0) {
       alert(`Tidak ada data pendaftar pada ${unitName}.`);
@@ -301,7 +303,9 @@ export function PpdbManagementPanel({
     if (!cleanupTargetPeriod) return;
     const targetPeriodObj = admissionPeriods.find((p) => p.id === cleanupTargetPeriod);
     const periodName = targetPeriodObj?.name ?? 'Periode Terpilih';
-    const count = admissions.filter((a) => a.period_id === cleanupTargetPeriod).length;
+    const count = admissions.filter(
+      (a) => a.period_id === cleanupTargetPeriod || (a as any).admission_period_id === cleanupTargetPeriod
+    ).length;
 
     if (count === 0) {
       alert(`Tidak ada data pendaftar pada periode "${periodName}".`);
@@ -782,7 +786,9 @@ export function PpdbManagementPanel({
                 className="rounded-xl border border-navy/15 bg-white px-3 py-2.5 text-xs font-bold text-navy min-w-[200px]"
               >
                 {units.map((u) => {
-                  const count = admissions.filter((a) => a.unit_id === u.id).length;
+                  const count = admissions.filter(
+                    (a) => a.unit_id === u.id || a.unit?.id === u.id || a.unit?.slug === u.slug
+                  ).length;
                   return (
                     <option key={u.id} value={u.id}>
                       {u.name} ({count} pendaftar)
@@ -831,10 +837,14 @@ export function PpdbManagementPanel({
                 className="rounded-xl border border-navy/15 bg-white px-3 py-2.5 text-xs font-bold text-navy min-w-[200px]"
               >
                 {admissionPeriods.map((p) => {
-                  const count = admissions.filter((a) => a.period_id === p.id).length;
+                  const targetUnit = units.find((u) => u.id === p.unit_id);
+                  const count = admissions.filter(
+                    (a) => a.period_id === p.id || (a as any).admission_period_id === p.id
+                  ).length;
+                  const label = targetUnit ? `${p.name} - ${targetUnit.name}` : p.name;
                   return (
                     <option key={p.id} value={p.id}>
-                      {p.name} ({count} pendaftar)
+                      {label} ({count} pendaftar)
                     </option>
                   );
                 })}

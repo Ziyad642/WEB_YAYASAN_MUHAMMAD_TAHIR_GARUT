@@ -51,7 +51,12 @@ export function deleteStoredAdminUser(id: string): boolean {
   const users = getStoredAdminUsers();
   // Tidak boleh menghapus Ketua Yayasan pusat
   const target = users.find((u) => u.id === id);
-  if (target?.username === 'ketuayayasan') {
+  if (
+    target?.username === 'ketuayayasan' ||
+    target?.role === 'super_admin' ||
+    target?.email?.toLowerCase().includes('ketua@') ||
+    target?.email?.toLowerCase().includes('admin@yayasan')
+  ) {
     return false;
   }
   const filtered = users.filter((u) => u.id !== id);

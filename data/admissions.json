@@ -1,28 +1,32 @@
 [
   {
+    "id": "adm-1795624805230",
     "user_id": "app-user-1795624805222",
-    "unit_id": "unit-smp-001",
-    "academic_year_id": "ay-2027-2028",
-    "period_id": "period-smp-g1",
+    "registration_number": "MT-SMP-2027-0003",
+    "unit_id": "00000000-0000-0000-0000-000000000103",
+    "academic_year_id": "ay-2027",
+    "period_id": "period-smp-2027",
     "unitCode": "SMP",
     "status": "diterima",
     "verification_notes": "Berkas pendaftaran telah diverifikasi dan dinyatakan DITERIMA.",
     "statement_agreed": true,
     "submitted_at": "2026-11-25T16:40:05.227Z",
+    "verified_by": "Ustadz Rahmat Hidayat, S.Pd",
+    "verified_at": "2026-11-25T16:40:05.241Z",
     "unit": {
-      "id": "unit-smp-001",
+      "id": "00000000-0000-0000-0000-000000000103",
       "slug": "smp",
       "unit_code": "SMP",
       "name": "SMP Muhammad Tahir",
       "logo_url": "/logos/logo-smp.png"
     },
     "academic_year": {
-      "id": "ay-2027-2028",
+      "id": "ay-2027",
       "name": "2027/2028"
     },
     "period": {
-      "id": "period-smp-g1",
-      "name": "Gelombang 1 Reguler"
+      "id": "period-smp-2027",
+      "name": "Gelombang 1 Tahun Ajaran 2027/2028"
     },
     "applicant": {
       "id": "app-1795624805227",
@@ -51,22 +55,12 @@
         "new_status": "diterima",
         "notes": "Berkas pendaftaran telah diverifikasi dan dinyatakan DITERIMA.",
         "created_at": "2026-11-25T16:40:05.241Z"
-      },
-      {
-        "id": "log-1795624805227",
-        "admission_id": "adm-1795624805227",
-        "previous_status": null,
-        "new_status": "menunggu_verifikasi",
-        "notes": "Formulir pendaftaran daring dikirim oleh wali murid.",
-        "created_at": "2026-11-25T16:40:05.227Z"
       }
-    ],
-    "id": "adm-1795624805230",
-    "registration_number": "MT-SMP-2027-0003",
-    "verified_by": "Ustadz Rahmat Hidayat, S.Pd",
-    "verified_at": "2026-11-25T16:40:05.241Z"
+    ]
   },
   {
+    "id": "adm-1795618196258",
+    "registration_number": "MT-RA-2027-0003",
     "unit_id": "00000000-0000-0000-0000-000000000101",
     "academic_year_id": "ay-2027",
     "period_id": "period-ra-2027",
@@ -75,6 +69,8 @@
     "verification_notes": "Berkas Lengkap",
     "statement_agreed": true,
     "submitted_at": "2026-11-25T14:49:56.255Z",
+    "verified_by": "H. Muhammad Tahir",
+    "verified_at": "2026-11-25T15:18:25.504Z",
     "unit": {
       "id": "00000000-0000-0000-0000-000000000101",
       "slug": "ra",
@@ -96,7 +92,7 @@
       "gender": "L",
       "birth_place": "Garut",
       "birth_date": "2012-05-09",
-      "address": "Kp. Babakan Kiarabuah/Ds. Sukaluyu/Kec. Sukawening/Kab. Garut/Jawa Barat",
+      "address": "Kp. Babakan Kiarabuah, Garut",
       "previous_school": ""
     },
     "guardian": {
@@ -105,43 +101,9 @@
       "mother_name": "Ahmad",
       "guardian_name": "",
       "phone": "082298149440",
-      "parent_address": "Kp. Babakan Kiarabuah/Ds. Sukaluyu/Kec. Sukawening/Kab. Garut/Jawa Barat"
+      "parent_address": "Kp. Babakan Kiarabuah, Garut"
     },
-    "documents": [
-      {
-        "id": "doc-1795618196255-0",
-        "admission_id": "adm-1795618196255",
-        "document_key": "kk",
-        "document_label": "Kartu Keluarga (KK)",
-        "file_name": "Kisi_kisi_soal_informatika_kelas_8.pdf",
-        "file_path": "local/admissions/Kisi_kisi_soal_informatika_kelas_8.pdf",
-        "file_size_bytes": 80038,
-        "mime_type": "application/pdf",
-        "is_verified": false
-      },
-      {
-        "id": "doc-1795618196255-1",
-        "admission_id": "adm-1795618196255",
-        "document_key": "akta",
-        "document_label": "Akta Kelahiran",
-        "file_name": "Kisi_kisi_soal_informatika_kelas_8.pdf",
-        "file_path": "local/admissions/Kisi_kisi_soal_informatika_kelas_8.pdf",
-        "file_size_bytes": 80038,
-        "mime_type": "application/pdf",
-        "is_verified": false
-      },
-      {
-        "id": "doc-1795618196255-2",
-        "admission_id": "adm-1795618196255",
-        "document_key": "pas_foto",
-        "document_label": "Pas Foto 3x4",
-        "file_name": "Kisi_kisi_soal_informatika_kelas_8.pdf",
-        "file_path": "local/admissions/Kisi_kisi_soal_informatika_kelas_8.pdf",
-        "file_size_bytes": 80038,
-        "mime_type": "application/pdf",
-        "is_verified": false
-      }
-    ],
+    "documents": [],
     "status_logs": [
       {
         "id": "log-1795619905504",
@@ -150,22 +112,12 @@
         "new_status": "diterima",
         "notes": "Berkas Lengkap",
         "created_at": "2026-11-25T15:18:25.504Z"
-      },
-      {
-        "id": "log-1795618196255",
-        "admission_id": "adm-1795618196255",
-        "previous_status": null,
-        "new_status": "menunggu_verifikasi",
-        "notes": "Pendaftaran formulir daring dikirim oleh wali murid (Tersimpan di Database Lokal).",
-        "created_at": "2026-11-25T14:49:56.255Z"
       }
-    ],
-    "id": "adm-1795618196258",
-    "registration_number": "MT-RA-2027-0003",
-    "verified_by": "H. Muhammad Tahir",
-    "verified_at": "2026-11-25T15:18:25.504Z"
+    ]
   },
   {
+    "id": "adm-1795609956387",
+    "registration_number": "MT-RA-2027-0002",
     "unit_id": "00000000-0000-0000-0000-000000000101",
     "academic_year_id": "ay-2027",
     "period_id": "period-ra-2027",
@@ -206,38 +158,25 @@
       "phone": "081399887766",
       "parent_address": "Jl. Otista No. 120, Tarogong, Garut"
     },
-    "documents": [
-      {
-        "id": "doc-1795609956385-0",
-        "admission_id": "adm-1795609956385",
-        "document_key": "kk",
-        "document_label": "Kartu Keluarga",
-        "file_name": "kk_rizki.pdf",
-        "file_path": "local/admissions/kk_rizki.pdf",
-        "file_size_bytes": 18,
-        "mime_type": "application/pdf",
-        "is_verified": false
-      }
-    ],
+    "documents": [],
     "status_logs": [
       {
         "id": "log-1795609956385",
         "admission_id": "adm-1795609956385",
         "previous_status": null,
         "new_status": "menunggu_verifikasi",
-        "notes": "Pendaftaran formulir daring dikirim oleh wali murid (Tersimpan di Database Lokal).",
+        "notes": "Pendaftaran formulir daring dikirim oleh wali murid.",
         "created_at": "2026-11-25T12:32:36.385Z"
       }
-    ],
-    "id": "adm-1795609956387",
-    "registration_number": "MT-RA-2027-0002"
+    ]
   },
   {
     "id": "adm-001",
     "registration_number": "MT-RA-2027-0001",
-    "unit_id": "10000000-0000-0000-0000-000000000001",
-    "academic_year_id": "20000000-0000-0000-0000-000000000001",
-    "period_id": "30000000-0000-0000-0000-000000000001",
+    "unit_id": "00000000-0000-0000-0000-000000000101",
+    "academic_year_id": "ay-2027",
+    "period_id": "period-ra-2027",
+    "unitCode": "RA",
     "status": "diterima",
     "verification_notes": "Berkas lengkap dan sesuai kriteria usia.",
     "statement_agreed": true,
@@ -245,19 +184,19 @@
     "verified_at": "2026-11-24T10:30:00Z",
     "submitted_at": "2026-11-23T08:15:00Z",
     "unit": {
-      "id": "10000000-0000-0000-0000-000000000001",
+      "id": "00000000-0000-0000-0000-000000000101",
       "slug": "ra",
       "unit_code": "RA",
       "name": "R.A. Muhammad Tahir",
       "logo_url": "/logos/logo-ra.png"
     },
     "academic_year": {
-      "id": "20000000-0000-0000-0000-000000000001",
+      "id": "ay-2027",
       "name": "2027/2028"
     },
     "period": {
-      "id": "30000000-0000-0000-0000-000000000001",
-      "name": "Gelombang 1"
+      "id": "period-ra-2027",
+      "name": "Gelombang 1 Tahun Ajaran 2027/2028"
     },
     "applicant": {
       "id": "app-001",
@@ -276,39 +215,8 @@
       "phone": "081234567891",
       "parent_address": "Jl. Pembangunan No. 45, Tarogong Kidul, Garut"
     },
-    "documents": [
-      {
-        "id": "doc-001",
-        "admission_id": "adm-001",
-        "document_key": "kk",
-        "document_label": "Kartu Keluarga (KK)",
-        "file_name": "kk_aisyah.pdf",
-        "file_path": "admissions/ra/kk_aisyah.pdf",
-        "file_size_bytes": 420000,
-        "mime_type": "application/pdf",
-        "is_verified": true
-      },
-      {
-        "id": "doc-002",
-        "admission_id": "adm-001",
-        "document_key": "akta",
-        "document_label": "Akta Kelahiran",
-        "file_name": "akta_aisyah.pdf",
-        "file_path": "admissions/ra/akta_aisyah.pdf",
-        "file_size_bytes": 380000,
-        "mime_type": "application/pdf",
-        "is_verified": true
-      }
-    ],
+    "documents": [],
     "status_logs": [
-      {
-        "id": "log-001",
-        "admission_id": "adm-001",
-        "previous_status": null,
-        "new_status": "menunggu_verifikasi",
-        "notes": "Pendaftaran formulir daring dikirim oleh wali murid.",
-        "created_at": "2026-11-23T08:15:00Z"
-      },
       {
         "id": "log-002",
         "admission_id": "adm-001",
@@ -317,41 +225,35 @@
         "notes": "Berkas lengkap dan sesuai kriteria usia.",
         "created_at": "2026-11-24T10:30:00Z"
       }
-    ],
-    "google_sync": {
-      "id": "sync-001",
-      "sync_status": "success",
-      "target_sheet_tab": "Pendaftar R.A.",
-      "attempt_count": 1,
-      "synced_at": "2026-11-23T08:15:05Z"
-    }
+    ]
   },
   {
     "id": "adm-002",
     "registration_number": "MT-MI-2027-0001",
-    "unit_id": "10000000-0000-0000-0000-000000000002",
-    "academic_year_id": "20000000-0000-0000-0000-000000000001",
-    "period_id": "30000000-0000-0000-0000-000000000002",
-    "status": "perlu_perbaikan_dokumen",
+    "unit_id": "00000000-0000-0000-0000-000000000102",
+    "academic_year_id": "ay-2027",
+    "period_id": "period-mi-2027",
+    "unitCode": "MI",
+    "status": "diterima",
     "verification_notes": "Selamat, calon siswa diterima!",
     "statement_agreed": true,
     "verified_by": "Administrator Utama Yayasan",
     "verified_at": "2026-11-25T14:46:07.440Z",
     "submitted_at": "2026-11-23T09:20:00Z",
     "unit": {
-      "id": "10000000-0000-0000-0000-000000000002",
+      "id": "00000000-0000-0000-0000-000000000102",
       "slug": "mi",
       "unit_code": "MI",
       "name": "MI Muhammad Tahir",
-      "logo_url": "/logos/logo-mi-placeholder.svg"
+      "logo_url": "/logos/logo-mi.png"
     },
     "academic_year": {
-      "id": "20000000-0000-0000-0000-000000000001",
+      "id": "ay-2027",
       "name": "2027/2028"
     },
     "period": {
-      "id": "30000000-0000-0000-0000-000000000002",
-      "name": "Gelombang 1"
+      "id": "period-mi-2027",
+      "name": "Gelombang 1 Tahun Ajaran 2027/2028"
     },
     "applicant": {
       "id": "app-002",
@@ -370,87 +272,45 @@
       "phone": "081398765432",
       "parent_address": "Kompleks Permata Garut Blok B-12"
     },
-    "documents": [
-      {
-        "id": "doc-004",
-        "admission_id": "adm-002",
-        "document_key": "kk",
-        "document_label": "Kartu Keluarga (KK)",
-        "file_name": "kk_fathir.pdf",
-        "file_path": "admissions/mi/kk_fathir.pdf",
-        "file_size_bytes": 450000,
-        "mime_type": "application/pdf",
-        "is_verified": true
-      }
-    ],
+    "documents": [],
     "status_logs": [
       {
         "id": "log-1795617967440",
         "admission_id": "adm-002",
-        "previous_status": "diterima",
-        "new_status": "perlu_perbaikan_dokumen",
-        "notes": "Selamat, calon siswa diterima!",
-        "created_at": "2026-11-25T14:46:07.440Z"
-      },
-      {
-        "id": "log-1795610129826",
-        "admission_id": "adm-002",
         "previous_status": "sedang_diverifikasi",
         "new_status": "diterima",
         "notes": "Selamat, calon siswa diterima!",
-        "created_at": "2026-11-25T12:35:29.826Z"
-      },
-      {
-        "id": "log-003",
-        "admission_id": "adm-002",
-        "previous_status": null,
-        "new_status": "menunggu_verifikasi",
-        "notes": "Pendaftaran formulir daring dikirim oleh wali murid.",
-        "created_at": "2026-11-23T09:20:00Z"
-      },
-      {
-        "id": "log-004",
-        "admission_id": "adm-002",
-        "previous_status": "menunggu_verifikasi",
-        "new_status": "sedang_diverifikasi",
-        "notes": "Menunggu jadwal wawancara santri & wali.",
-        "created_at": "2026-11-24T11:00:00Z"
+        "created_at": "2026-11-25T14:46:07.440Z"
       }
-    ],
-    "google_sync": {
-      "id": "sync-002",
-      "sync_status": "success",
-      "target_sheet_tab": "Pendaftar MI",
-      "attempt_count": 1,
-      "synced_at": "2026-11-23T09:20:05Z"
-    }
+    ]
   },
   {
     "id": "adm-003",
     "registration_number": "MT-SMP-2027-0001",
-    "unit_id": "10000000-0000-0000-0000-000000000003",
-    "academic_year_id": "20000000-0000-0000-0000-000000000001",
-    "period_id": "30000000-0000-0000-0000-000000000003",
+    "unit_id": "00000000-0000-0000-0000-000000000103",
+    "academic_year_id": "ay-2027",
+    "period_id": "period-smp-2027",
+    "unitCode": "SMP",
     "status": "diterima",
-    "verification_notes": "",
+    "verification_notes": "Berkas lengkap dan sesuai kriteria.",
     "statement_agreed": true,
     "verified_by": "Drs. H. Ahmad Sanusi, M.Pd",
     "verified_at": "2026-11-25T15:19:09.376Z",
     "submitted_at": "2026-11-24T14:10:00Z",
     "unit": {
-      "id": "10000000-0000-0000-0000-000000000003",
+      "id": "00000000-0000-0000-0000-000000000103",
       "slug": "smp",
       "unit_code": "SMP",
       "name": "SMP Muhammad Tahir",
       "logo_url": "/logos/logo-smp.png"
     },
     "academic_year": {
-      "id": "20000000-0000-0000-0000-000000000001",
+      "id": "ay-2027",
       "name": "2027/2028"
     },
     "period": {
-      "id": "30000000-0000-0000-0000-000000000003",
-      "name": "Gelombang 1"
+      "id": "period-smp-2027",
+      "name": "Gelombang 1 Tahun Ajaran 2027/2028"
     },
     "applicant": {
       "id": "app-003",
@@ -478,30 +338,16 @@
         "new_status": "diterima",
         "notes": "Status diperbarui menjadi diterima",
         "created_at": "2026-11-25T15:19:09.376Z"
-      },
-      {
-        "id": "log-005",
-        "admission_id": "adm-003",
-        "previous_status": null,
-        "new_status": "menunggu_verifikasi",
-        "notes": "Pendaftaran formulir daring dikirim oleh wali murid.",
-        "created_at": "2026-11-24T14:10:00Z"
       }
-    ],
-    "google_sync": {
-      "id": "sync-003",
-      "sync_status": "success",
-      "target_sheet_tab": "Pendaftar SMP",
-      "attempt_count": 1,
-      "synced_at": "2026-11-24T14:10:06Z"
-    }
+    ]
   },
   {
     "id": "adm-004",
     "registration_number": "MT-SMP-2027-0002",
-    "unit_id": "10000000-0000-0000-0000-000000000003",
-    "academic_year_id": "20000000-0000-0000-0000-000000000001",
-    "period_id": "30000000-0000-0000-0000-000000000003",
+    "unit_id": "00000000-0000-0000-0000-000000000103",
+    "academic_year_id": "ay-2027",
+    "period_id": "period-smp-2027",
+    "unitCode": "SMP",
     "status": "perlu_perbaikan_dokumen",
     "verification_notes": "Foto Kartu Keluarga buram, mohon unggah ulang scan KK yang jelas.",
     "statement_agreed": true,
@@ -509,19 +355,19 @@
     "verified_at": "2026-11-24T15:00:00Z",
     "submitted_at": "2026-11-24T12:00:00Z",
     "unit": {
-      "id": "10000000-0000-0000-0000-000000000003",
+      "id": "00000000-0000-0000-0000-000000000103",
       "slug": "smp",
       "unit_code": "SMP",
       "name": "SMP Muhammad Tahir",
       "logo_url": "/logos/logo-smp.png"
     },
     "academic_year": {
-      "id": "20000000-0000-0000-0000-000000000001",
+      "id": "ay-2027",
       "name": "2027/2028"
     },
     "period": {
-      "id": "30000000-0000-0000-0000-000000000003",
-      "name": "Gelombang 1"
+      "id": "period-smp-2027",
+      "name": "Gelombang 1 Tahun Ajaran 2027/2028"
     },
     "applicant": {
       "id": "app-004",
@@ -543,14 +389,6 @@
     "documents": [],
     "status_logs": [
       {
-        "id": "log-006",
-        "admission_id": "adm-004",
-        "previous_status": null,
-        "new_status": "menunggu_verifikasi",
-        "notes": "Pendaftaran formulir daring dikirim oleh wali murid.",
-        "created_at": "2026-11-24T12:00:00Z"
-      },
-      {
         "id": "log-007",
         "admission_id": "adm-004",
         "previous_status": "menunggu_verifikasi",
@@ -558,13 +396,6 @@
         "notes": "Foto Kartu Keluarga buram, mohon unggah ulang scan KK yang jelas.",
         "created_at": "2026-11-24T15:00:00Z"
       }
-    ],
-    "google_sync": {
-      "id": "sync-004",
-      "sync_status": "success",
-      "target_sheet_tab": "Pendaftar SMP",
-      "attempt_count": 1,
-      "synced_at": "2026-11-24T12:00:06Z"
-    }
+    ]
   }
 ]

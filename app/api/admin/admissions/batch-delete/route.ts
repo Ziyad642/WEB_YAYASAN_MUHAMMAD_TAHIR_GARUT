@@ -68,9 +68,17 @@ export async function POST(request: NextRequest) {
       }
       predicate = (a) => ids.includes(a.id);
     } else if (mode === 'by_unit' && unit_id) {
-      predicate = (a) => a.unit_id === unit_id;
+      predicate = (a) =>
+        a.unit_id === unit_id ||
+        a.unit?.id === unit_id ||
+        a.unit?.slug === unit_id ||
+        (Boolean(a.unit?.unit_code) &&
+          a.unit?.unit_code?.toLowerCase() === unit_id.toLowerCase());
     } else if (mode === 'by_period' && period_id) {
-      predicate = (a) => a.admission_period_id === period_id;
+      predicate = (a) =>
+        a.period_id === period_id ||
+        (a as any).admission_period_id === period_id ||
+        a.period?.id === period_id;
     } else {
       return NextResponse.json({ error: 'Parameter penghapusan data tidak valid.' }, { status: 400 });
     }
@@ -87,7 +95,10 @@ export async function POST(request: NextRequest) {
         } else if (mode === 'by_unit' && unit_id) {
           await admin.from('admissions').delete().eq('unit_id', unit_id);
         } else if (mode === 'by_period' && period_id) {
-          await admin.from('admissions').delete().eq('admission_period_id', period_id);
+          await admin
+            .from('admissions')
+            .delete()
+            .or(`admission_period_id.eq.${period_id},period_id.eq.${period_id}`);
         }
       } catch (err) {
         console.warn('Gagal batch delete Supabase admissions:', err);

@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
-import { createApplicantAccount } from '@/lib/auth/applicant-store';
+import { createApplicantAccount, encodeApplicantSession } from '@/lib/auth/applicant-store';
 
 export async function POST(request: NextRequest) {
   try {
@@ -32,7 +32,8 @@ export async function POST(request: NextRequest) {
     }
 
     const cookieStore = cookies();
-    cookieStore.set('applicant_session', result.account.id, {
+    const sessionToken = encodeApplicantSession(result.account);
+    cookieStore.set('applicant_session', sessionToken, {
       path: '/',
       httpOnly: true,
       sameSite: 'lax',

@@ -1,6 +1,10 @@
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
-import { findApplicantUser, verifyApplicantCredentials } from '@/lib/auth/applicant-store';
+import {
+  encodeApplicantSession,
+  findApplicantUser,
+  verifyApplicantCredentials,
+} from '@/lib/auth/applicant-store';
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,7 +19,27 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const accountExists = findApplicantUser(identifier);
+    let accountExists = findApplicantUser(identifier);
+    if (!accountExists && body.cachedUser && typeof body.cachedUser === 'object') {
+      const cu = body.cachedUser;
+      if (
+        cu.id &&
+        cu.full_name &&
+        cu.phone &&
+        (cu.phone.replace(/[^0-9]/g, '').slice(-8) === identifier.replace(/[^0-9]/g, '').slice(-8) ||
+          (cu.email && cu.email.toLowerCase() === identifier.toLowerCase()))
+      ) {
+        accountExists = {
+          id: cu.id,
+          full_name: cu.full_name,
+          phone: cu.phone,
+          email: cu.email,
+          password: password.trim(),
+          created_at: cu.created_at || new Date().toISOString(),
+        };
+      }
+    }
+
     if (!accountExists) {
       return NextResponse.json(
         {
@@ -35,7 +59,8 @@ export async function POST(request: NextRequest) {
     }
 
     const cookieStore = cookies();
-    cookieStore.set('applicant_session', applicant.id, {
+    const sessionToken = encodeApplicantSession(applicant);
+    cookieStore.set('applicant_session', sessionToken, {
       path: '/',
       httpOnly: true,
       sameSite: 'lax',
