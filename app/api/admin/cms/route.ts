@@ -37,6 +37,26 @@ import {
   teacherSchema,
 } from '@/lib/validations/cms';
 
+function revalidatePublicAndAdminPaths() {
+  try {
+    revalidatePath('/', 'layout');
+    revalidatePath('/');
+    revalidatePath('/tentang');
+    revalidatePath('/unit-pendidikan');
+    revalidatePath('/unit-pendidikan/[slug]', 'page');
+    revalidatePath('/berita');
+    revalidatePath('/berita/[slug]', 'page');
+    revalidatePath('/agenda');
+    revalidatePath('/galeri');
+    revalidatePath('/kontak');
+    revalidatePath('/ppdb');
+    revalidatePath('/cek-pendaftaran');
+    revalidatePath('/admin/dashboard');
+  } catch (err) {
+    console.warn('[Revalidate] Path revalidation error:', err);
+  }
+}
+
 export async function POST(request: NextRequest) {
   const profile = await getServerAuthProfile();
   if (!profile) {
@@ -433,10 +453,7 @@ export async function POST(request: NextRequest) {
       }
       // Sync also to local persistent store and revalidate paths
       updateStoredFoundationSettings(parsed.data);
-      revalidatePath('/');
-      revalidatePath('/tentang');
-      revalidatePath('/kontak');
-      revalidatePath('/admin/dashboard');
+      revalidatePublicAndAdminPaths();
 
       await logAuditActivity({
         actorId: profile.id,
@@ -462,8 +479,7 @@ export async function POST(request: NextRequest) {
       if (error) throw new Error(error.message);
 
       updateStoredEducationUnit(id, parsed.data);
-      revalidatePath('/');
-      revalidatePath('/admin/dashboard');
+      revalidatePublicAndAdminPaths();
 
       await logAuditActivity({
         actorId: profile.id,
@@ -496,6 +512,7 @@ export async function POST(request: NextRequest) {
           details: { title: target.title },
           ipAddress: ip,
         });
+        revalidatePublicAndAdminPaths();
         return NextResponse.json({ success: true });
       }
 
@@ -531,11 +548,13 @@ export async function POST(request: NextRequest) {
           details: { title: parsed.data.title },
           ipAddress: ip,
         });
+        revalidatePublicAndAdminPaths();
         return NextResponse.json({ success: true, id: data.id });
       }
       if (action === 'update' && id) {
         const { error } = await admin.from('news').update(parsed.data).eq('id', id);
         if (error) throw new Error(error.message);
+        revalidatePublicAndAdminPaths();
         return NextResponse.json({ success: true });
       }
     }
@@ -549,6 +568,7 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ error: 'Akses ditolak.' }, { status: 403 });
         }
         await admin.from('galleries').delete().eq('id', id);
+        revalidatePublicAndAdminPaths();
         return NextResponse.json({ success: true });
       }
 
@@ -585,6 +605,7 @@ export async function POST(request: NextRequest) {
             }))
           );
         }
+        revalidatePublicAndAdminPaths();
         return NextResponse.json({ success: true, id: created.id });
       }
 
@@ -592,6 +613,7 @@ export async function POST(request: NextRequest) {
         const { items, ...albumData } = parsed.data;
         const { error } = await admin.from('galleries').update(albumData).eq('id', id);
         if (error) throw new Error(error.message);
+        revalidatePublicAndAdminPaths();
         return NextResponse.json({ success: true });
       }
     }
@@ -604,6 +626,7 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ error: 'Akses ditolak.' }, { status: 403 });
         }
         await admin.from('events').delete().eq('id', id);
+        revalidatePublicAndAdminPaths();
         return NextResponse.json({ success: true });
       }
       const parsed = eventSchema.safeParse(payload);
@@ -617,11 +640,13 @@ export async function POST(request: NextRequest) {
       if (action === 'create') {
         const { error } = await admin.from('events').insert({ ...parsed.data, created_by: profile.id });
         if (error) throw new Error(error.message);
+        revalidatePublicAndAdminPaths();
         return NextResponse.json({ success: true });
       }
       if (action === 'update' && id) {
         const { error } = await admin.from('events').update(parsed.data).eq('id', id);
         if (error) throw new Error(error.message);
+        revalidatePublicAndAdminPaths();
         return NextResponse.json({ success: true });
       }
     }
@@ -634,7 +659,8 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ error: 'Akses ditolak.' }, { status: 403 });
         }
         await admin.from('teachers').delete().eq('id', id);
-        return NextResponse.json({ success: true });
+        revalidatePublicAndAdminPaths();
+        return NextResponse.json({ success: true, message: 'Data guru berhasil dihapus.' });
       }
       const parsed = teacherSchema.safeParse(payload);
       if (!parsed.success) {
@@ -646,6 +672,7 @@ export async function POST(request: NextRequest) {
       if (action === 'create') {
         const { error } = await admin.from('teachers').insert(parsed.data);
         if (error) throw new Error(error.message);
+        revalidatePublicAndAdminPaths();
         return NextResponse.json({ success: true });
       }
     }
@@ -663,6 +690,7 @@ export async function POST(request: NextRequest) {
           is_active: Boolean(payload.is_active),
         });
         if (error) throw new Error(error.message);
+        revalidatePublicAndAdminPaths();
         return NextResponse.json({ success: true });
       }
     }
@@ -678,6 +706,7 @@ export async function POST(request: NextRequest) {
           .update({ is_open: Boolean(payload.is_open), quota: Number(payload.quota || 60) })
           .eq('id', id);
         if (error) throw new Error(error.message);
+        revalidatePublicAndAdminPaths();
         return NextResponse.json({ success: true });
       }
       if (action === 'create' && payload) {
@@ -696,6 +725,7 @@ export async function POST(request: NextRequest) {
           notes: String(payload.notes ?? ''),
         });
         if (error) throw new Error(error.message);
+        revalidatePublicAndAdminPaths();
         return NextResponse.json({ success: true });
       }
     }
@@ -706,12 +736,56 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Khusus Super Admin Yayasan.' }, { status: 403 });
       }
       if (action === 'delete' && id) {
-        deleteStoredAdminUser(id);
+        // Cek apakah akun yang akan dihapus adalah akun terlindungi (Ketua Yayasan / Super Admin)
+        const { data: targetProfile } = await admin
+          .from('profiles')
+          .select('id, email, role:roles(code)')
+          .eq('id', id)
+          .maybeSingle();
+
+        const roleObj = Array.isArray(targetProfile?.role)
+          ? targetProfile.role[0]
+          : targetProfile?.role;
+        const isProtected =
+          roleObj?.code === 'super_admin' ||
+          targetProfile?.email?.toLowerCase().includes('ketua@') ||
+          targetProfile?.email?.toLowerCase().includes('admin@yayasan');
+
+        if (isProtected) {
+          return NextResponse.json(
+            { error: 'Akun Ketua Yayasan / Super Admin dilindungi dan tidak dapat dihapus.' },
+            { status: 400 }
+          );
+        }
+
+        // 1. Hapus relasi hak akses unit (user_unit_access)
         try {
-          await admin.from('profiles').delete().eq('id', id);
-        } catch {}
-        revalidatePath('/admin/dashboard');
-        return NextResponse.json({ success: true, message: 'Akun pengelola berhasil dihapus.' });
+          await admin.from('user_unit_access').delete().eq('user_id', id);
+        } catch (e) {
+          console.warn('[CMS] Hapus user_unit_access error:', e);
+        }
+
+        // 2. Hapus data baris di tabel profiles
+        const { error: profileDeleteErr } = await admin.from('profiles').delete().eq('id', id);
+        if (profileDeleteErr) {
+          console.warn('[CMS] Hapus profile error:', profileDeleteErr);
+        }
+
+        // 3. Hapus user di Supabase Auth secara permanen
+        try {
+          await admin.auth.admin.deleteUser(id);
+        } catch (authDeleteErr) {
+          console.warn('[CMS] Auth deleteUser error:', authDeleteErr);
+        }
+
+        // 4. Hapus dari local fallback store
+        deleteStoredAdminUser(id);
+
+        revalidatePublicAndAdminPaths();
+        return NextResponse.json({
+          success: true,
+          message: 'Akun pengelola berhasil dihapus permanen.',
+        });
       }
       if (action === 'update' && id && payload) {
         updateStoredAdminUser(id, payload);
@@ -798,7 +872,7 @@ export async function POST(request: NextRequest) {
           ipAddress: ip,
         });
 
-        revalidatePath('/admin/dashboard');
+        revalidatePublicAndAdminPaths();
         return NextResponse.json({ success: true, id: createdUser.user.id });
       }
     }

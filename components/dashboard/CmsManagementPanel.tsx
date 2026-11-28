@@ -20,7 +20,8 @@ import {
   X,
 } from 'lucide-react';
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import type { AdminDashboardPayload } from '@/lib/data/admin-repository';
 import { formatDateId } from '@/lib/utils';
 import type { AuthSessionProfile, RequiredDocumentConfig } from '@/types/database';
@@ -38,16 +39,11 @@ export function CmsManagementPanel({
   data,
   onRefresh,
 }: CmsManagementPanelProps) {
+  const router = useRouter();
   const [saving, setSaving] = useState(false);
+  const [uploadingTarget, setUploadingTarget] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-
-  // Mobile-safe file upload refs
-  const foundationLogoRef = useRef<HTMLInputElement>(null);
-  const foundationHeroRef = useRef<HTMLInputElement>(null);
-  const unitLogoRef = useRef<HTMLInputElement>(null);
-  const unitBannerRef = useRef<HTMLInputElement>(null);
-  const infoThumbnailRef = useRef<HTMLInputElement>(null);
 
   // =========================================================================
   // 1. FOUNDATION SETTINGS STATE (PROFIL YAYASAN)
@@ -205,24 +201,35 @@ export function CmsManagementPanel({
   const handleUploadImage = async (
     file: File | null,
     folder: string,
-    onSuccessUrl: (url: string) => void
+    onSuccessUrl: (url: string) => void,
+    targetType?: string,
+    unitId?: string
   ) => {
     if (!file) return;
+    const targetKey = targetType || folder;
+    setUploadingTarget(targetKey);
     setSaving(true);
     setError('');
+    setMessage('');
     try {
       const fd = new FormData();
       fd.append('file', file);
       fd.append('folder', folder);
+      if (targetType) fd.append('targetType', targetType);
+      if (unitId) fd.append('unitId', unitId);
+
       const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Gagal mengunggah gambar.');
       onSuccessUrl(json.publicUrl);
-      setMessage('Gambar berhasil diunggah.');
+      setMessage(json.message || 'Gambar berhasil diunggah.');
+      onRefresh();
+      router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Upload gagal.');
     } finally {
       setSaving(false);
+      setUploadingTarget(null);
     }
   };
 
@@ -289,25 +296,41 @@ export function CmsManagementPanel({
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-bold text-navy">Logo Resmi Yayasan</p>
                 <p className="truncate text-[11px] text-slate-500">{foundationForm.logo_url}</p>
-                <input
-                  ref={foundationLogoRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) =>
-                    handleUploadImage(e.target.files?.[0] ?? null, 'foundation', (url) =>
-                      setFoundationForm((f) => ({ ...f, logo_url: url }))
-                    )
-                  }
-                />
-                <button
-                  type="button"
-                  onClick={() => foundationLogoRef.current?.click()}
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-navy px-3 py-1 text-[11px] font-bold text-white hover:bg-navy-deep active:scale-95 transition-all"
+                <label
+                  htmlFor="upload-logo-yayasan"
+                  className="relative z-10 mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-navy px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-navy-deep active:scale-95 transition-all shadow-sm"
                 >
-                  <Upload className="h-3 w-3" />
-                  <span>Ganti Logo</span>
-                </button>
+                  {uploadingTarget === 'foundation_logo' ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-gold" />
+                      <span>Mengunggah...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="h-3.5 w-3.5" />
+                      <span>Ganti Logo</span>
+                    </>
+                  )}
+                  <input
+                    id="upload-logo-yayasan"
+                    type="file"
+                    accept="image/*"
+                    disabled={Boolean(uploadingTarget)}
+                    className="sr-only"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0] ?? null;
+                      if (f) {
+                        void handleUploadImage(
+                          f,
+                          'foundation',
+                          (url) => setFoundationForm((prev) => ({ ...prev, logo_url: url })),
+                          'foundation_logo'
+                        );
+                      }
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
               </div>
             </div>
 
@@ -324,25 +347,41 @@ export function CmsManagementPanel({
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-bold text-navy">Banner Utama (Hero)</p>
                 <p className="truncate text-[11px] text-slate-500">{foundationForm.hero_image_url}</p>
-                <input
-                  ref={foundationHeroRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) =>
-                    handleUploadImage(e.target.files?.[0] ?? null, 'foundation', (url) =>
-                      setFoundationForm((f) => ({ ...f, hero_image_url: url }))
-                    )
-                  }
-                />
-                <button
-                  type="button"
-                  onClick={() => foundationHeroRef.current?.click()}
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-navy px-3 py-1 text-[11px] font-bold text-white hover:bg-navy-deep active:scale-95 transition-all"
+                <label
+                  htmlFor="upload-banner-hero"
+                  className="relative z-10 mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-navy px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-navy-deep active:scale-95 transition-all shadow-sm"
                 >
-                  <Upload className="h-3 w-3" />
-                  <span>Ganti Banner</span>
-                </button>
+                  {uploadingTarget === 'foundation_hero' ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-gold" />
+                      <span>Mengunggah...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="h-3.5 w-3.5" />
+                      <span>Ganti Banner</span>
+                    </>
+                  )}
+                  <input
+                    id="upload-banner-hero"
+                    type="file"
+                    accept="image/*"
+                    disabled={Boolean(uploadingTarget)}
+                    className="sr-only"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0] ?? null;
+                      if (f) {
+                        void handleUploadImage(
+                          f,
+                          'foundation',
+                          (url) => setFoundationForm((prev) => ({ ...prev, hero_image_url: url })),
+                          'foundation_hero'
+                        );
+                      }
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
               </div>
             </div>
           </div>
@@ -563,25 +602,42 @@ export function CmsManagementPanel({
                 <p className="truncate text-[11px] text-slate-500">
                   {unitDraft.is_logo_placeholder ? 'Logo placeholder' : 'Logo resmi terpasang'}
                 </p>
-                <input
-                  ref={unitLogoRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) =>
-                    handleUploadImage(e.target.files?.[0] ?? null, `logos-${activeUnit.slug}`, (url) =>
-                      setUnitDraft((d) => (d ? { ...d, logo_url: url, is_logo_placeholder: false } : d))
-                    )
-                  }
-                />
-                <button
-                  type="button"
-                  onClick={() => unitLogoRef.current?.click()}
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-navy px-3 py-1 text-[11px] font-bold text-white hover:bg-navy-deep active:scale-95 transition-all"
+                <label
+                  htmlFor={`upload-logo-unit-${activeUnit.id}`}
+                  className="relative z-10 mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-navy px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-navy-deep active:scale-95 transition-all shadow-sm"
                 >
-                  <Upload className="h-3 w-3" />
-                  <span>Ganti Logo</span>
-                </button>
+                  {uploadingTarget === `unit_logo_${activeUnit.id}` ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-gold" />
+                      <span>Mengunggah...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="h-3.5 w-3.5" />
+                      <span>Ganti Logo</span>
+                    </>
+                  )}
+                  <input
+                    id={`upload-logo-unit-${activeUnit.id}`}
+                    type="file"
+                    accept="image/*"
+                    disabled={Boolean(uploadingTarget)}
+                    className="sr-only"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0] ?? null;
+                      if (f) {
+                        void handleUploadImage(
+                          f,
+                          `logos-${activeUnit.slug}`,
+                          (url) => setUnitDraft((d) => (d ? { ...d, logo_url: url, is_logo_placeholder: false } : d)),
+                          `unit_logo_${activeUnit.id}`,
+                          activeUnit.id
+                        );
+                      }
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
               </div>
             </div>
 
@@ -598,25 +654,42 @@ export function CmsManagementPanel({
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-bold text-navy">Foto Utama Sekolah (Banner)</p>
                 <p className="truncate text-[11px] text-slate-500">{unitDraft.banner_image_url}</p>
-                <input
-                  ref={unitBannerRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) =>
-                    handleUploadImage(e.target.files?.[0] ?? null, `banner-${activeUnit.slug}`, (url) =>
-                      setUnitDraft((d) => (d ? { ...d, banner_image_url: url } : d))
-                    )
-                  }
-                />
-                <button
-                  type="button"
-                  onClick={() => unitBannerRef.current?.click()}
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-navy px-3 py-1 text-[11px] font-bold text-white hover:bg-navy-deep active:scale-95 transition-all"
+                <label
+                  htmlFor={`upload-banner-unit-${activeUnit.id}`}
+                  className="relative z-10 mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-navy px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-navy-deep active:scale-95 transition-all shadow-sm"
                 >
-                  <Upload className="h-3 w-3" />
-                  <span>Ganti Foto Utama</span>
-                </button>
+                  {uploadingTarget === `unit_banner_${activeUnit.id}` ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-gold" />
+                      <span>Mengunggah...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="h-3.5 w-3.5" />
+                      <span>Ganti Foto Utama</span>
+                    </>
+                  )}
+                  <input
+                    id={`upload-banner-unit-${activeUnit.id}`}
+                    type="file"
+                    accept="image/*"
+                    disabled={Boolean(uploadingTarget)}
+                    className="sr-only"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0] ?? null;
+                      if (f) {
+                        void handleUploadImage(
+                          f,
+                          `banner-${activeUnit.slug}`,
+                          (url) => setUnitDraft((d) => (d ? { ...d, banner_image_url: url } : d)),
+                          `unit_banner_${activeUnit.id}`,
+                          activeUnit.id
+                        );
+                      }
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
               </div>
             </div>
           </div>
@@ -1212,25 +1285,41 @@ export function CmsManagementPanel({
                     className="object-cover"
                   />
                 </div>
-                <input
-                  ref={infoThumbnailRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) =>
-                    handleUploadImage(e.target.files?.[0] ?? null, 'information', (url) =>
-                      setInfoThumbnail(url)
-                    )
-                  }
-                />
-                <button
-                  type="button"
-                  onClick={() => infoThumbnailRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-softgray px-4 py-2 text-xs font-bold text-navy ring-1 ring-navy/15 hover:bg-slate-200 active:scale-95 transition-all"
+                <label
+                  htmlFor="upload-thumbnail-info"
+                  className="relative z-10 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-softgray px-4 py-2 text-xs font-bold text-navy ring-1 ring-navy/15 hover:bg-slate-200 active:scale-95 transition-all shadow-sm"
                 >
-                  <Upload className="h-3.5 w-3.5" />
-                  <span>Upload Foto / Sampul</span>
-                </button>
+                  {uploadingTarget === 'information' ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-navy" />
+                      <span>Mengunggah...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="h-3.5 w-3.5" />
+                      <span>Upload Foto / Sampul</span>
+                    </>
+                  )}
+                  <input
+                    id="upload-thumbnail-info"
+                    type="file"
+                    accept="image/*"
+                    disabled={Boolean(uploadingTarget)}
+                    className="sr-only"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0] ?? null;
+                      if (f) {
+                        void handleUploadImage(
+                          f,
+                          'information',
+                          (url) => setInfoThumbnail(url),
+                          'information'
+                        );
+                      }
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
               </div>
 
               <div className="flex items-center gap-2">
@@ -1646,6 +1735,7 @@ export function CmsManagementPanel({
                           const ok = await callCmsApi('users', 'delete', undefined, u.id);
                           if (ok) {
                             setLocalUsers((prev) => prev.filter((item) => item.id !== u.id));
+                            router.refresh();
                           }
                         }}
                         title="Hapus Akun"

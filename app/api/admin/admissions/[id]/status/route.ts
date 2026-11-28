@@ -112,6 +112,12 @@ export async function PATCH(
   // Perbarui rekap Google Sheets secara otomatis
   const syncResult = await resyncAdmissionById(existing.id).catch(() => null);
 
+  revalidatePath('/admin/dashboard');
+  revalidatePath('/cek-pendaftaran');
+  revalidatePath('/ppdb/cek-status');
+  revalidatePath('/ppdb/riwayat');
+  revalidatePath('/');
+
   return NextResponse.json({
     success: true,
     status,
