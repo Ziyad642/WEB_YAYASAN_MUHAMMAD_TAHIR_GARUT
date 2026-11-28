@@ -94,11 +94,7 @@ export function UnitDetailView({
                   >
                     {unit.level_label}
                   </span>
-                  {unit.is_logo_placeholder && (
-                    <span className="inline-flex items-center rounded-full bg-gold/20 px-3 py-1 text-xs font-semibold text-gold-light">
-                      Logo Placeholder — Mudah Diganti Admin
-                    </span>
-                  )}
+                  {/* placeholder removed */}
                 </div>
                 <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
                   {unit.name}

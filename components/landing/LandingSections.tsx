@@ -203,11 +203,7 @@ export function LandingSections({ settings, units, latestNews }: LandingSections
                         <p className="mt-0.5 text-xs font-medium text-slate-600 line-clamp-2">
                           {unit.level_label}
                         </p>
-                        {unit.is_logo_placeholder && (
-                          <span className="mt-1 inline-block rounded-full bg-navy/10 px-2 py-0.5 text-[10px] font-semibold text-navy">
-                            Logo placeholder
-                          </span>
-                        )}
+                        {/* placeholder removed */}
                       </div>
                     </div>
 

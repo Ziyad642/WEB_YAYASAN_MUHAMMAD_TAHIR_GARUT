@@ -600,7 +600,7 @@ export function CmsManagementPanel({
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-bold text-navy">Logo Resmi Unit</p>
                 <p className="truncate text-[11px] text-slate-500">
-                  {unitDraft.is_logo_placeholder ? 'Logo placeholder' : 'Logo resmi terpasang'}
+                  'Logo resmi terpasang'
                 </p>
                 <label
                   htmlFor={`upload-logo-unit-${activeUnit.id}`}
