@@ -1807,9 +1807,9 @@ export function CmsManagementPanel({
                         });
                         const json = await res.json();
                         if (!res.ok) {
-                          setFeedback({ type: 'error', message: json.error || 'Gagal mereset kata sandi.' });
+                          window.alert(json.error || 'Gagal mereset kata sandi.' );
                         } else {
-                          setFeedback({ type: 'success', message: json.message });
+                          window.alert(json.message );
                         }
                       } finally {
                         setSaving(false);
@@ -1841,10 +1841,10 @@ export function CmsManagementPanel({
                         });
                         const json = await res.json();
                         if (!res.ok) {
-                          setFeedback({ type: 'error', message: json.error || 'Gagal menghapus akun.' });
+                          window.alert(json.error || 'Gagal menghapus akun.' );
                         } else {
                           setLocalGuardians((prev) => prev.filter((item) => item.id !== g.id));
-                          setFeedback({ type: 'success', message: json.message });
+                          window.alert(json.message );
                           router.refresh();
                         }
                       } finally {
