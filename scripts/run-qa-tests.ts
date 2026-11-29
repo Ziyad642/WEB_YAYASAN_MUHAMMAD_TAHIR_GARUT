@@ -60,7 +60,7 @@ async function runTests() {
   currentApplicants = currentApplicants.filter((a: any) => a.phone !== testPhoneUser);
   fs.writeFileSync(applicantsFile, JSON.stringify(currentApplicants, null, 2), 'utf8');
 
-  const regResult = createApplicantAccount({
+  const regResult = await createApplicantAccount({
     full_name: testFullName,
     phone: testPhoneUser,
     email: 'hendra.gunawan@test.com',
@@ -72,7 +72,7 @@ async function runTests() {
   }
   console.log('  6. Akun berhasil dibuat dengan ID:', regResult.account.id);
 
-  const loginResult = verifyApplicantCredentials(testPhoneUser, testPassword);
+  const loginResult = await verifyApplicantCredentials(testPhoneUser, testPassword);
   if (!loginResult || loginResult.id !== regResult.account.id) {
     throw new Error('FAIL: Login dengan kredensial baru gagal!');
   }
@@ -149,10 +149,10 @@ async function runTests() {
   // TEST 9, 10: LOGOUT & LOGIN KEMBALI SEBAGAI PENGGUNA -> CEK RIWAYAT
   // -------------------------------------------------------------
   console.log('[SKENARIO 9-10: Cek Riwayat Pendaftaran Akun Pengguna]');
-  const reVerifyUser = verifyApplicantCredentials('hendra.gunawan@test.com', testPassword);
+  const reVerifyUser = await verifyApplicantCredentials('hendra.gunawan@test.com', testPassword);
   if (!reVerifyUser) throw new Error('FAIL: Login ulang gagal!');
 
-  const userAdmissions = getApplicantAdmissions(reVerifyUser);
+  const userAdmissions = await getApplicantAdmissions(reVerifyUser);
   console.log(`  9. Jumlah pendaftaran milik ${reVerifyUser.full_name}: ${userAdmissions.length}`);
   const myAdmission = userAdmissions.find((a) => a.id === newAdmission.id);
   if (!myAdmission) throw new Error('FAIL: Pendaftaran yang baru dibuat tidak ditemukan di riwayat akun!');
@@ -190,7 +190,7 @@ async function runTests() {
   // TEST 13, 14: PENGGUNA MELIHAT STATUS TERBARU & CATATAN
   // -------------------------------------------------------------
   console.log('[SKENARIO 13-14: Pengguna Melihat Perubahan Status]');
-  const refreshedUserAdmissions = getApplicantAdmissions(reVerifyUser);
+  const refreshedUserAdmissions = await getApplicantAdmissions(reVerifyUser);
   const myUpdatedAdmission = refreshedUserAdmissions.find((a) => a.id === newAdmission.id);
   if (!myUpdatedAdmission || myUpdatedAdmission.status !== 'diterima') {
     throw new Error('FAIL: Pengguna tidak melihat status terbaru!');
@@ -208,7 +208,7 @@ async function runTests() {
   const otherApplicant = getApplicantById('app-user-001');
   if (!otherApplicant) throw new Error('FAIL: Akun app-user-001 tidak ditemukan!');
 
-  const otherAdmissions = getApplicantAdmissions(otherApplicant);
+  const otherAdmissions = await getApplicantAdmissions(otherApplicant);
   const leakedAdmission = otherAdmissions.find((a) => a.id === newAdmission.id);
   if (leakedAdmission) {
     throw new Error('CRITICAL BUG: Pengguna lain dapat melihat data pendaftaran bukan miliknya!');
