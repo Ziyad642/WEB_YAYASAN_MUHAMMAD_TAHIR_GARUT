@@ -22,6 +22,42 @@ export async function getServerAuthProfile(overrideRole?: string): Promise<AuthS
       if (adminUser) {
         return toAuthSessionProfile(adminUser);
       }
+      if (isSupabaseServerConfigured()) {
+        const dbClient = isSupabaseAdminConfigured() ? createAdminSupabaseClient() : createServerSupabaseClient();
+        const { data: profile, error: profileError } = await dbClient
+          .from('profiles')
+          .select('id, full_name, email, phone, is_active, role:roles(code, name), unit_access:user_unit_access(unit_id, can_manage_content, can_verify_ppdb, unit:education_units(id, unit_code, slug, name))')
+          .eq('id', adminSessionId)
+          .single();
+        if (!profileError && profile && profile.is_active) {
+          const roleObj = Array.isArray(profile.role) ? profile.role[0] : profile.role;
+          const rawAccess = Array.isArray(profile.unit_access) ? profile.unit_access : [];
+          const unitAccess = rawAccess
+            .map((item) => {
+              const u = Array.isArray(item.unit) ? item.unit[0] : item.unit;
+              if (!u) return null;
+              return {
+                unit_id: item.unit_id as string,
+                unit_code: u.unit_code as UnitCode,
+                unit_slug: u.slug as UnitSlug,
+                unit_name: u.name as string,
+                can_manage_content: Boolean(item.can_manage_content),
+                can_verify_ppdb: Boolean(item.can_verify_ppdb),
+              };
+            })
+            .filter((v): v is NonNullable<typeof v> => v !== null);
+          return {
+            id: profile.id,
+            full_name: profile.full_name,
+            email: profile.email,
+            phone: profile.phone,
+            role: (roleObj?.code ?? 'panitia_ppdb') as UserRoleCode,
+            role_name: roleObj?.name ?? 'Staf',
+            is_active: profile.is_active,
+            unit_access: unitAccess,
+          };
+        }
+      }
     }
 
     const demoSession = overrideRole || cookieStore.get('demo_admin_session')?.value;
