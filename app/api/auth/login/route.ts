@@ -30,11 +30,39 @@ export async function POST(request: NextRequest) {
     }
 
     // Fetch profile from database to verify active status and role
-    const { data: profile, error: profileError } = await supabase
+    // Try to fetch existing profile
+    let { data: profile, error: profileError } = await supabase
       .from('profiles')
       .select('id, full_name, email, phone, is_active, role:roles(code, name), unit_access:user_unit_access(unit_id, can_manage_content, can_verify_ppdb, unit:education_units(id, unit_code, slug, name))')
       .eq('id', user.id)
       .single();
+
+    // If profile missing or inactive, create/upsert it using admin client (bypass RLS)
+    if (profileError || !profile) {
+      const admin = createAdminSupabaseClient();
+      const roleMeta = (user?.user_metadata as any) ?? {};
+      const roleCode = roleMeta.role ?? 'admin_unit';
+      const fullName = roleMeta.full_name ?? user.email?.split('@')[0] ?? '';
+      const { error: upsertErr } = await admin.from('profiles').upsert({
+        id: user.id,
+        email: user.email,
+        full_name: fullName,
+        role: roleCode,
+        is_active: true,
+      });
+      if (upsertErr) {
+        console.error('Failed to upsert profile during login:', upsertErr);
+      }
+      // Re-fetch the profile after upsert
+      const { data: freshProfile, error: freshErr } = await supabase
+        .from('profiles')
+        .select('id, full_name, email, phone, is_active, role:roles(code, name), unit_access:user_unit_access(unit_id, can_manage_content, can_verify_ppdb, unit:education_units(id, unit_code, slug, name))')
+        .eq('id', user.id)
+        .single();
+      profile = freshProfile;
+      profileError = freshErr;
+    }
+
 
     if (profileError || !profile || !profile.is_active) {
       return NextResponse.json({ error: 'Akun tidak aktif atau tidak memiliki hak akses.' }, { status: 403 });

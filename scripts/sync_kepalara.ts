@@ -1,6 +1,6 @@
 // Script to ensure the admin user kepalara@gmail.com has a profile and unit access in Supabase
 // Run via `npm run sync-kepalara` (add script in package.json if needed)
-import { createAdminSupabaseClient } from '@/lib/supabase/server';
+import { createAdminSupabaseClient } from '../lib/supabase/server';
 
 const EMAIL = 'kepalara@gmail.com';
 const ROLE = 'admin_unit'; // desired role
