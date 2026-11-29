@@ -10,6 +10,14 @@ export async function middleware(request: NextRequest) {
 
   const isAdminProtectedPath = request.nextUrl.pathname.startsWith('/admin/dashboard');
 
+  // Helper to redirect with unauthorized error
+  const unauthorizedRedirect = () => {
+    const loginUrl = new URL('/admin', request.url);
+    loginUrl.searchParams.set('error', 'unauthorized');
+    return NextResponse.redirect(loginUrl);
+  };
+
+
   // Check for authenticated admin session
   const adminSession = request.cookies.get('admin_session')?.value;
   const demoSession = request.cookies.get('demo_admin_session')?.value;
@@ -60,9 +68,8 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (isAdminProtectedPath && !user) {
-    const loginUrl = new URL('/admin', request.url);
-    loginUrl.searchParams.set('redirect', request.nextUrl.pathname);
-    return NextResponse.redirect(loginUrl);
+    // No authenticated Supabase user; redirect with unauthorized error
+    return unauthorizedRedirect();
   }
 
   return response;

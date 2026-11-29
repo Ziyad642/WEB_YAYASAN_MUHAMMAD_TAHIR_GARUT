@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyAdminCredentials } from '@/lib/auth/admin-users';
+import { createAdminSupabaseClient } from '@/lib/supabase/server';
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,26 +15,74 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const profile = verifyAdminCredentials(identifier, password);
-    if (!profile) {
+    // Use Supabase Auth for login
+    const supabase = createAdminSupabaseClient();
+    const { data: { user }, error: authError } = await supabase.auth.signInWithPassword({
+      email: identifier,
+      password,
+    });
+
+    if (authError || !user) {
       return NextResponse.json(
         { error: 'Username/Email atau kata sandi tidak cocok.' },
         { status: 401 }
       );
     }
 
+    // Fetch profile from database to verify active status and role
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('id, full_name, email, phone, is_active, role:roles(code, name), unit_access:user_unit_access(unit_id, can_manage_content, can_verify_ppdb, unit:education_units(id, unit_code, slug, name))')
+      .eq('id', user.id)
+      .single();
+
+    if (profileError || !profile || !profile.is_active) {
+      return NextResponse.json({ error: 'Akun tidak aktif atau tidak memiliki hak akses.' }, { status: 403 });
+    }
+
+    // Build session profile (matching AuthSessionProfile shape)
+    const roleObj = Array.isArray(profile.role) ? profile.role[0] : profile.role;
+    const roleCode = (roleObj?.code ?? 'panitia_ppdb');
+    const roleName = roleObj?.name ?? 'Staf';
+    const rawAccess = Array.isArray(profile.unit_access) ? profile.unit_access : [];
+    const unitAccess = rawAccess
+      .map((item: any) => {
+        const u = Array.isArray(item.unit) ? item.unit[0] : item.unit;
+        if (!u) return null;
+        return {
+          unit_id: item.unit_id as string,
+          unit_code: u.unit_code as any,
+          unit_slug: u.slug as any,
+          unit_name: u.name as string,
+          can_manage_content: Boolean(item.can_manage_content),
+          can_verify_ppdb: Boolean(item.can_verify_ppdb),
+        };
+      })
+      .filter((v: any) => v !== null);
+
+    const sessionProfile = {
+      id: profile.id,
+      full_name: profile.full_name,
+      email: profile.email,
+      phone: profile.phone,
+      role: roleCode,
+      role_name: roleName,
+      is_active: profile.is_active,
+      unit_access: unitAccess,
+    };
+
     const cookieStore = cookies();
     cookieStore.set('admin_session', profile.id, {
       path: '/',
       httpOnly: true,
       sameSite: 'lax',
-      maxAge: 60 * 60 * 24, // 24 jam
+      maxAge: 60 * 60 * 24,
     });
 
-    // Hapus sesi demo lama jika ada
+    // Remove demo session if present
     cookieStore.delete('demo_admin_session');
 
-    return NextResponse.json({ success: true, profile });
+    return NextResponse.json({ success: true, profile: sessionProfile });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Terjadi kesalahan pada server login.';
     return NextResponse.json({ error: message }, { status: 500 });
