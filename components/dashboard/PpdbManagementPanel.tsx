@@ -25,6 +25,7 @@ import {
   getAdmissionStatusMeta,
 } from '@/lib/utils';
 import type { AdmissionPeriod, AdmissionRecord, AdmissionStatus, EducationUnit } from '@/types/database';
+import AdmissionPaymentManager from './AdmissionPaymentManager';
 
 interface PpdbManagementPanelProps {
   admissions: AdmissionRecord[];
@@ -984,6 +985,18 @@ export function PpdbManagementPanel({
               </div>
             </div>
 
+
+            {/* Catatan Pembayaran & Nota Digital */}
+            <div className="mt-6 border-t border-navy/10 pt-5">
+              <AdmissionPaymentManager
+                admissionId={selected.id}
+                studentName={selected.applicant?.full_name || "Calon Santri"}
+                guardianName={selected.guardian?.father_name || selected.guardian?.mother_name || "Wali Santri"}
+                guardianPhone={selected.guardian?.phone || ""}
+                unitName={selected.unit?.name || "Unit Pendidikan"}
+                registrationNumber={selected.registration_number}
+              />
+            </div>
             {/* Form Update Status */}
             {canVerify && (
               <form

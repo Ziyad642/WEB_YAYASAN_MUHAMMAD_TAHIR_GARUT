@@ -6,6 +6,7 @@ import {
   getApplicantAdmissions,
   getServerApplicant,
 } from '@/lib/auth/applicant-store';
+import { getBulkAdmissionPayments } from '@/lib/ppdb/payment-store';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +22,9 @@ export default async function ApplicantRiwayatPage() {
   }
 
   const admissions = await getApplicantAdmissions(applicant);
+  const paymentSummaries = await getBulkAdmissionPayments(
+    admissions.map((item) => item.id)
+  );
 
   return (
     <PublicShell>
@@ -38,7 +42,11 @@ export default async function ApplicantRiwayatPage() {
 
       <section className="bg-softgray py-10 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <ApplicantDashboardClient applicant={applicant} admissions={admissions} />
+          <ApplicantDashboardClient
+            applicant={applicant}
+            admissions={admissions}
+            paymentSummaries={paymentSummaries}
+          />
         </div>
       </section>
     </PublicShell>

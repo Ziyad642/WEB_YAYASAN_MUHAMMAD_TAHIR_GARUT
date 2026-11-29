@@ -19,15 +19,19 @@ import { useState } from 'react';
 import type { ApplicantAccount } from '@/lib/auth/applicant-store';
 import { formatDateTimeId, getAdmissionStatusMeta } from '@/lib/utils';
 import type { AdmissionRecord } from '@/types/database';
+import type { AdmissionPaymentSummary } from '@/lib/ppdb/payment-store';
+const rp = (n: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n || 0);
 
 interface ApplicantDashboardClientProps {
   applicant: ApplicantAccount;
   admissions: AdmissionRecord[];
+  paymentSummaries?: Record<string, AdmissionPaymentSummary>;
 }
 
 export function ApplicantDashboardClient({
   applicant,
   admissions,
+  paymentSummaries = {},
 }: ApplicantDashboardClientProps) {
   const router = useRouter();
   const [selectedReceipt, setSelectedReceipt] = useState<AdmissionRecord | null>(null);
@@ -189,6 +193,58 @@ export function ApplicantDashboardClient({
                     </div>
                   )}
 
+
+                  {/* Nota Digital & Rincian Pembayaran */}
+                  {(() => {
+                    const pay = paymentSummaries[adm.id];
+                    if (!pay || (pay.total_fee <= 0 && pay.receipts.length === 0)) return null;
+                    return (
+                      <div className="mt-4 rounded-2xl border border-navy/15 bg-softgray/60 p-4 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-navy/10 pb-2.5">
+                          <p className="font-extrabold text-navy-deep">Catatan Pembayaran & Nota Digital</p>
+                          <span className={pay.status === 'paid' ? 'rounded-full px-2.5 py-0.5 text-[11px] font-extrabold bg-emerald-100 text-emerald-800' : pay.status === 'partial' ? 'rounded-full px-2.5 py-0.5 text-[11px] font-extrabold bg-amber-100 text-amber-800' : 'rounded-full px-2.5 py-0.5 text-[11px] font-extrabold bg-slate-200 text-slate-700'}>
+                            {pay.status === 'paid' ? 'LUNAS' : pay.status === 'partial' ? 'CICILAN / BELUM LUNAS' : 'BELUM ADA PEMBAYARAN'}
+                          </span>
+                        </div>
+                        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                          <div className="rounded-xl bg-white p-2.5 border border-navy/10">
+                            <p className="text-[11px] text-slate-500">Total Biaya</p>
+                            <p className="font-extrabold text-navy-deep">{rp(pay.total_fee)}</p>
+                          </div>
+                          <div className="rounded-xl bg-emerald-50 p-2.5 border border-emerald-200">
+                            <p className="text-[11px] text-emerald-700">Sudah Dibayar</p>
+                            <p className="font-extrabold text-emerald-900">{rp(pay.total_paid)}</p>
+                          </div>
+                          <div className="rounded-xl bg-amber-50 p-2.5 border border-amber-200">
+                            <p className="text-[11px] text-amber-800">Sisa Harus Dibayar</p>
+                            <p className="font-extrabold text-amber-950">{rp(pay.remaining_balance)}</p>
+                          </div>
+                        </div>
+                        {pay.receipts.length > 0 && (
+                          <div className="mt-3 space-y-2">
+                            <p className="text-[11px] font-bold text-navy">Rincian Item & Nota Pembayaran:</p>
+                            {pay.receipts.map((r) => (
+                              <div key={r.id} className="rounded-xl border border-navy/10 bg-white p-3">
+                                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-navy/10 pb-1.5">
+                                  <span className="font-extrabold text-navy-deep">Nota #{r.receipt_number} • {new Date(r.paid_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })} ({r.payment_method})</span>
+                                  <span className="font-extrabold text-emerald-700">{rp(r.total_amount)}</span>
+                                </div>
+                                <ul className="mt-1.5 space-y-1">
+                                  {r.items.map((it, i) => (
+                                    <li key={i} className="flex justify-between text-slate-700">
+                                      <span>• {it.name}</span>
+                                      <span className="font-semibold">{rp(it.amount)}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                                <p className="mt-1.5 text-[10px] text-slate-400">Petugas: {r.received_by}{r.notes ? ' • ' + r.notes : ''}</p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
                   {/* Linimasa Status */}
                   {adm.status_logs && adm.status_logs.length > 0 && (
                     <div className="mt-4 border-t border-navy/5 pt-3">
