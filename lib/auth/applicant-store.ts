@@ -402,3 +402,7 @@ export function ensureApplicantForSubmission(
   saveApplicants(applicants);
   return newAccount;
 }
+
+export function getApplicantById(id: string): ApplicantAccount | null {
+  return getApplicants().find((a) => a.id === id) || null;
+}
