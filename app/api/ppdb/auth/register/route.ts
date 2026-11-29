@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Kata sandi minimal 6 karakter.' }, { status: 400 });
     }
 
-    const result = createApplicantAccount({
+    const result = await createApplicantAccount({
       full_name: fullName,
       phone,
       email,

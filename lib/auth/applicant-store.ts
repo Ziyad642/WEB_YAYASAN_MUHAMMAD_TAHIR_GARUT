@@ -1,12 +1,13 @@
 import { cookies } from 'next/headers';
 import { getLocalAdmissions } from '@/lib/services/local-store';
 import { readDataJson, writeDataJson } from '@/lib/storage/data-storage';
+import { createAdminSupabaseClient, isSupabaseAdminConfigured } from '@/lib/supabase/server';
 import type { AdmissionRecord } from '@/types/database';
 
 export interface ApplicantAccount {
   id: string;
   full_name: string;
-  phone: string; // WhatsApp / No HP
+  phone: string;
   email?: string;
   password: string;
   created_at: string;
@@ -14,29 +15,6 @@ export interface ApplicantAccount {
 
 const APPLICANTS_FILE = 'applicants.json';
 
-const INITIAL_APPLICANTS: ApplicantAccount[] = [
-  {
-    id: 'app-user-001',
-    full_name: 'Ahmad Fauzi',
-    phone: '081234567891',
-    email: 'ahmad.fauzi@gmail.com',
-    password: 'WaliSantri2027!',
-    created_at: '2026-11-23T08:00:00Z',
-  },
-  {
-    id: 'app-user-002',
-    full_name: 'Dadan Hamdani',
-    phone: '081234567892',
-    email: 'dadan.hamdani@gmail.com',
-    password: 'WaliSantri2027!',
-    created_at: '2026-11-23T11:00:00Z',
-  },
-];
-
-/**
- * Normalisasi nomor WhatsApp/HP Indonesia agar seragam:
- * Mengubah format "+628...", "628...", atau "08..." menjadi "08..."
- */
 export function normalizePhoneNumber(raw: string): string {
   let cleaned = String(raw || '').replace(/[^0-9]/g, '');
   if (cleaned.startsWith('62')) {
@@ -45,24 +23,24 @@ export function normalizePhoneNumber(raw: string): string {
   return cleaned;
 }
 
-/**
- * Memeriksa kecocokan dua nomor telepon dengan toleransi format Indonesia.
- */
 export function isPhoneMatch(p1: string, p2: string): boolean {
   const n1 = normalizePhoneNumber(p1);
   const n2 = normalizePhoneNumber(p2);
   if (!n1 || !n2) return false;
   if (n1 === n2) return true;
-  // Jika lebih dari 8 digit, periksa apakah 9 digit terakhirnya sama
   if (n1.length >= 8 && n2.length >= 8) {
     if (n1.slice(-9) === n2.slice(-9)) return true;
   }
   return false;
 }
 
-/**
- * Serialisasi akun ke token session cookie yang kebal terhadap cold-start serverless Vercel.
- */
+function buildSyntheticEmail(phone: string, email?: string): string {
+  const cleanEmail = (email || '').trim().toLowerCase();
+  if (cleanEmail && cleanEmail.includes('@')) return cleanEmail;
+  const cleanPhone = normalizePhoneNumber(phone);
+  return `wali.${cleanPhone}@ppdb.ymtgarut.local`;
+}
+
 export function encodeApplicantSession(account: ApplicantAccount): string {
   try {
     const payload = JSON.stringify({
@@ -78,9 +56,6 @@ export function encodeApplicantSession(account: ApplicantAccount): string {
   }
 }
 
-/**
- * Deserialisasi token session cookie kembali menjadi akun wali santri.
- */
 export function decodeApplicantSession(token: string): ApplicantAccount | null {
   if (!token) return null;
   try {
@@ -101,7 +76,7 @@ export function decodeApplicantSession(token: string): ApplicantAccount | null {
 }
 
 export function getApplicants(): ApplicantAccount[] {
-  return readDataJson<ApplicantAccount[]>(APPLICANTS_FILE, INITIAL_APPLICANTS);
+  return readDataJson<ApplicantAccount[]>(APPLICANTS_FILE, []);
 }
 
 export function saveApplicants(applicants: ApplicantAccount[]): void {
@@ -117,20 +92,58 @@ export function ensureApplicantInMemory(account: ApplicantAccount): void {
   }
 }
 
-export function createApplicantAccount(data: {
+export async function getAllGuardianAccounts(): Promise<ApplicantAccount[]> {
+  const map = new Map<string, ApplicantAccount>();
+
+  if (isSupabaseAdminConfigured()) {
+    try {
+      const admin = createAdminSupabaseClient();
+      const { data } = await admin.auth.admin.listUsers({ perPage: 500 });
+      for (const u of data?.users ?? []) {
+        const meta = u.user_metadata || {};
+        const isSynthetic = (u.email || '').endsWith('@ppdb.ymtgarut.local');
+        if (meta.role === 'wali_santri' || isSynthetic) {
+          const phone = normalizePhoneNumber(meta.phone || (isSynthetic ? (u.email || '').replace('wali.', '').replace('@ppdb.ymtgarut.local', '') : ''));
+          const realEmail = isSynthetic ? (meta.real_email || undefined) : u.email;
+          const acc: ApplicantAccount = {
+            id: u.id,
+            full_name: meta.full_name || 'Wali Santri',
+            phone,
+            email: realEmail,
+            password: '',
+            created_at: u.created_at || new Date().toISOString(),
+          };
+          map.set(phone || u.id, acc);
+        }
+      }
+    } catch {}
+  }
+
+  for (const local of getApplicants()) {
+    const key = normalizePhoneNumber(local.phone) || local.id;
+    if (!map.has(key)) {
+      map.set(key, local);
+    }
+  }
+
+  return Array.from(map.values()).sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  );
+}
+
+export async function createApplicantAccount(data: {
   full_name: string;
   phone: string;
   email?: string;
   password: string;
-}): { success: boolean; account?: ApplicantAccount; error?: string } {
-  const applicants = getApplicants();
+}): Promise<{ success: boolean; account?: ApplicantAccount; error?: string }> {
   const cleanPhone = normalizePhoneNumber(data.phone);
-
   if (cleanPhone.length < 8) {
     return { success: false, error: 'Nomor WhatsApp/HP minimal 9 digit angka.' };
   }
 
-  const existing = applicants.find((a) => {
+  const all = await getAllGuardianAccounts();
+  const existing = all.find((a) => {
     const matchPhone = isPhoneMatch(a.phone, cleanPhone);
     const matchEmail =
       data.email && a.email && a.email.toLowerCase() === data.email.trim().toLowerCase();
@@ -144,49 +157,100 @@ export function createApplicantAccount(data: {
     };
   }
 
+  let accountId = `app-user-${Date.now()}`;
+  const cleanEmail = data.email ? data.email.trim().toLowerCase() : undefined;
+
+  if (isSupabaseAdminConfigured()) {
+    const admin = createAdminSupabaseClient();
+    const authEmail = buildSyntheticEmail(cleanPhone, cleanEmail);
+    const { data: created, error } = await admin.auth.admin.createUser({
+      email: authEmail,
+      password: data.password.trim(),
+      email_confirm: true,
+      user_metadata: {
+        role: 'wali_santri',
+        full_name: data.full_name.trim(),
+        phone: cleanPhone,
+        real_email: cleanEmail || '',
+      },
+    });
+    if (error) {
+      return {
+        success: false,
+        error: error.message.includes('already')
+          ? 'Email atau Nomor WhatsApp sudah terdaftar. Silakan masuk di tab "Masuk".'
+          : `Gagal membuat akun: ${error.message}`,
+      };
+    }
+    if (created?.user?.id) {
+      accountId = created.user.id;
+    }
+  }
+
   const newAccount: ApplicantAccount = {
-    id: `app-user-${Date.now()}`,
+    id: accountId,
     full_name: data.full_name.trim(),
     phone: cleanPhone,
-    email: data.email ? data.email.trim().toLowerCase() : undefined,
+    email: cleanEmail,
     password: data.password.trim(),
     created_at: new Date().toISOString(),
   };
 
-  applicants.push(newAccount);
-  saveApplicants(applicants);
-
+  ensureApplicantInMemory(newAccount);
   return { success: true, account: newAccount };
 }
 
-export function findApplicantUser(identifier: string): ApplicantAccount | null {
-  const applicants = getApplicants();
+export async function findApplicantUser(identifier: string): Promise<ApplicantAccount | null> {
+  const all = await getAllGuardianAccounts();
   const clean = identifier.trim().toLowerCase();
-
   return (
-    applicants.find((a) => {
+    all.find((a) => {
       const matchPhone = isPhoneMatch(a.phone, clean);
       const matchEmail = a.email && a.email.toLowerCase() === clean;
-      const matchName = clean.length >= 3 && a.full_name.toLowerCase() === clean;
-      return matchPhone || matchEmail || matchName;
+      return matchPhone || matchEmail;
     }) || null
   );
 }
 
-export function verifyApplicantCredentials(
+export async function verifyApplicantCredentials(
   identifier: string,
   password: string
-): ApplicantAccount | null {
-  const user = findApplicantUser(identifier);
+): Promise<ApplicantAccount | null> {
+  const user = await findApplicantUser(identifier);
   if (!user) return null;
-  if (user.password.trim() !== password.trim()) return null;
 
-  return user;
-}
+  if (isSupabaseAdminConfigured()) {
+    const admin = createAdminSupabaseClient();
+    const { data: listData } = await admin.auth.admin.listUsers({ perPage: 500 });
+    const sbUser = (listData?.users ?? []).find((u) => {
+      const meta = u.user_metadata || {};
+      const isSynthetic = (u.email || '').endsWith('@ppdb.ymtgarut.local');
+      if (meta.role !== 'wali_santri' && !isSynthetic) return false;
+      const uPhone = meta.phone || (isSynthetic ? (u.email || '').replace('wali.', '').replace('@ppdb.ymtgarut.local', '') : '');
+      return (
+        isPhoneMatch(uPhone, identifier) ||
+        (u.email && u.email.toLowerCase() === identifier.trim().toLowerCase()) ||
+        (meta.real_email && String(meta.real_email).toLowerCase() === identifier.trim().toLowerCase())
+      );
+    });
 
-export function getApplicantById(id: string): ApplicantAccount | null {
-  const applicants = getApplicants();
-  return applicants.find((a) => a.id === id) || null;
+    if (sbUser?.email) {
+      const { data: signInData, error: signInErr } = await admin.auth.signInWithPassword({
+        email: sbUser.email,
+        password: password.trim(),
+      });
+      if (!signInErr && signInData?.user) {
+        return user;
+      }
+      return null;
+    }
+  }
+
+  const localUser = getApplicants().find((a) => a.id === user.id || isPhoneMatch(a.phone, user.phone));
+  if (localUser && localUser.password.trim() === password.trim()) {
+    return localUser;
+  }
+  return null;
 }
 
 export async function getServerApplicant(): Promise<ApplicantAccount | null> {
@@ -194,57 +258,96 @@ export async function getServerApplicant(): Promise<ApplicantAccount | null> {
     const cookieStore = cookies();
     const token = cookieStore.get('applicant_session')?.value;
     if (!token) return null;
-
-    // 1. Coba decode langsung dari payload session cookie (kebal terhadap serverless cold start)
     const decoded = decodeApplicantSession(token);
     if (decoded) {
       ensureApplicantInMemory(decoded);
       return decoded;
     }
-
-    // 2. Fallback pencarian ID lokal
-    return getApplicantById(token);
+    return null;
   } catch {
     return null;
   }
 }
 
-export function getApplicantAdmissions(applicant: ApplicantAccount): AdmissionRecord[] {
-  const allAdmissions = getLocalAdmissions();
+export async function getApplicantAdmissions(applicant: ApplicantAccount): Promise<AdmissionRecord[]> {
   const cleanApplicantPhone = normalizePhoneNumber(applicant.phone);
+  const applicantEmail = (applicant.email || '').trim().toLowerCase();
 
-  return allAdmissions.filter((adm) => {
-    // 1. Direct user_id association
-    if (adm.user_id && adm.user_id === applicant.id) return true;
+  if (isSupabaseAdminConfigured()) {
+    try {
+      const admin = createAdminSupabaseClient();
+      const { data: rows, error } = await admin
+        .from('admissions')
+        .select(`
+          *,
+          unit:education_units(id, slug, unit_code, name, logo_url),
+          academic_year:academic_years(id, name),
+          period:admission_periods(id, name),
+          applicant:applicants(*),
+          guardian:guardians(*),
+          documents:admission_documents(*),
+          status_logs:admission_status_logs(*)
+        `)
+        .order('submitted_at', { ascending: false })
+        .limit(200);
 
-    // 2. Fallback to phone / email association
-    const guardianPhone = adm.guardian?.phone ? normalizePhoneNumber(adm.guardian.phone) : '';
-    const guardianEmail = (adm.guardian?.email || '').toLowerCase();
-    const applicantEmail = (applicant.email || '').toLowerCase();
+      if (!error && Array.isArray(rows)) {
+        const normalized: AdmissionRecord[] = rows.map((row: Record<string, unknown>) => ({
+          ...(row as unknown as AdmissionRecord),
+          unit: Array.isArray(row.unit) ? row.unit[0] : (row.unit as AdmissionRecord['unit']),
+          academic_year: Array.isArray(row.academic_year) ? row.academic_year[0] : (row.academic_year as AdmissionRecord['academic_year']),
+          period: Array.isArray(row.period) ? row.period[0] : (row.period as AdmissionRecord['period']),
+          applicant: Array.isArray(row.applicant) ? row.applicant[0] : (row.applicant as AdmissionRecord['applicant']),
+          guardian: Array.isArray(row.guardian) ? row.guardian[0] : (row.guardian as AdmissionRecord['guardian']),
+          status_logs: Array.isArray(row.status_logs) ? row.status_logs : [],
+        }));
 
-    const matchPhone = cleanApplicantPhone && guardianPhone && isPhoneMatch(guardianPhone, cleanApplicantPhone);
-    const matchEmail = applicantEmail && guardianEmail && applicantEmail === guardianEmail;
+        return normalized.filter((adm) => {
+          const gPhone = adm.guardian?.phone ? normalizePhoneNumber(adm.guardian.phone) : '';
+          const gEmail = (adm.guardian?.email || '').trim().toLowerCase();
+          const matchPhone = Boolean(cleanApplicantPhone && gPhone && isPhoneMatch(gPhone, cleanApplicantPhone));
+          const matchEmail = Boolean(applicantEmail && gEmail && applicantEmail === gEmail);
+          return matchPhone || matchEmail;
+        });
+      }
+    } catch {}
+  }
 
-    return matchPhone || matchEmail;
+  return getLocalAdmissions().filter((adm) => {
+    const gPhone = adm.guardian?.phone ? normalizePhoneNumber(adm.guardian.phone) : '';
+    const gEmail = (adm.guardian?.email || '').toLowerCase();
+    return (
+      Boolean(cleanApplicantPhone && gPhone && isPhoneMatch(gPhone, cleanApplicantPhone)) ||
+      Boolean(applicantEmail && gEmail && applicantEmail === gEmail)
+    );
   });
 }
 
-export function updateApplicantPassword(
+export async function updateApplicantPassword(
   identifier: string,
   newPassword: string
-): { success: boolean; error?: string } {
-  const applicants = getApplicants();
-  const user = findApplicantUser(identifier);
+): Promise<{ success: boolean; error?: string }> {
+  const user = await findApplicantUser(identifier);
   if (!user) {
     return { success: false, error: 'Nomor WhatsApp atau Email tidak ditemukan.' };
   }
 
-  const idx = applicants.findIndex((a) => a.id === user.id);
+  if (isSupabaseAdminConfigured()) {
+    const admin = createAdminSupabaseClient();
+    const { data: listData } = await admin.auth.admin.listUsers({ perPage: 500 });
+    const sbUser = (listData?.users ?? []).find((u) => u.id === user.id);
+    if (sbUser) {
+      const { error } = await admin.auth.admin.updateUserById(sbUser.id, {
+        password: newPassword.trim(),
+      });
+      if (error) return { success: false, error: error.message };
+    }
+  }
+
+  const applicants = getApplicants();
+  const idx = applicants.findIndex((a) => a.id === user.id || isPhoneMatch(a.phone, user.phone));
   if (idx !== -1) {
-    applicants[idx] = {
-      ...applicants[idx],
-      password: newPassword.trim(),
-    };
+    applicants[idx] = { ...applicants[idx], password: newPassword.trim() };
     saveApplicants(applicants);
   }
 
@@ -252,6 +355,25 @@ export function updateApplicantPassword(
 }
 
 export const resetApplicantPassword = updateApplicantPassword;
+
+export async function deleteApplicantAccount(idOrPhone: string): Promise<{ success: boolean; error?: string }> {
+  if (isSupabaseAdminConfigured()) {
+    const admin = createAdminSupabaseClient();
+    const { data: listData } = await admin.auth.admin.listUsers({ perPage: 500 });
+    const sbUser = (listData?.users ?? []).find(
+      (u) => u.id === idOrPhone || isPhoneMatch(u.user_metadata?.phone || '', idOrPhone)
+    );
+    if (sbUser) {
+      const { error } = await admin.auth.admin.deleteUser(sbUser.id);
+      if (error) return { success: false, error: error.message };
+    }
+  }
+  const filtered = getApplicants().filter(
+    (a) => a.id !== idOrPhone && !isPhoneMatch(a.phone, idOrPhone)
+  );
+  saveApplicants(filtered);
+  return { success: true };
+}
 
 export function ensureApplicantForSubmission(
   fullName: string,

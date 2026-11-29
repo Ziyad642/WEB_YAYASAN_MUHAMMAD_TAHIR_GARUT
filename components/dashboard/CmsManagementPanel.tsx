@@ -162,6 +162,7 @@ export function CmsManagementPanel({
   const [userRoleCode, setUserRoleCode] = useState<'super_admin' | 'admin_unit' | 'panitia_ppdb'>('admin_unit');
   const [userUnitIds, setUserUnitIds] = useState<string[]>([]);
   const [localUsers, setLocalUsers] = useState(data.users);
+  const [localGuardians, setLocalGuardians] = useState(data.guardians ?? []);
 
   useEffect(() => {
     setLocalUsers(data.users);
@@ -1750,6 +1751,115 @@ export function CmsManagementPanel({
               </div>
             );
           })}
+        </div>
+
+        {/* KELOLA AKUN WALI SANTRI */}
+        <div className="divide-y divide-navy/10 rounded-2xl border border-navy/10 bg-white shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 p-4 bg-softgray rounded-t-2xl border-b border-navy/10">
+            <div>
+              <h3 className="text-sm font-extrabold text-navy-deep">
+                Kelola Akun Wali Santri ({localGuardians.length})
+              </h3>
+              <p className="text-[11px] text-slate-500">
+                Daftar akun orang tua/wali pendaftar PPDB. Admin dapat mereset kata sandi atau menghapus akun duplikat.
+              </p>
+            </div>
+          </div>
+
+          {localGuardians.length === 0 ? (
+            <div className="p-8 text-center text-xs text-slate-500">
+              Belum ada akun Wali Santri yang terdaftar.
+            </div>
+          ) : (
+            localGuardians.map((g) => (
+              <div
+                key={g.id}
+                className="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-softgray/40"
+              >
+                <div>
+                  <p className="text-sm font-bold text-navy-deep">{g.full_name}</p>
+                  <p className="text-xs text-slate-600">
+                    WhatsApp: <strong>{g.phone || '-'}</strong>
+                    {g.email ? ` ? ${g.email}` : ''}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={async () => {
+                      const newPass = window.prompt(
+                        `Masukkan kata sandi baru untuk Wali Santri "${g.full_name}" (minimal 6 karakter):`,
+                        'WaliSantri2027!'
+                      );
+                      if (!newPass || newPass.trim().length < 6) return;
+                      setSaving(true);
+                      try {
+                        const res = await fetch('/api/admin/guardians', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            action: 'reset_password',
+                            identifier: g.phone || g.email,
+                            newPassword: newPass.trim(),
+                          }),
+                        });
+                        const json = await res.json();
+                        if (!res.ok) {
+                          setFeedback({ type: 'error', message: json.error || 'Gagal mereset kata sandi.' });
+                        } else {
+                          setFeedback({ type: 'success', message: json.message });
+                        }
+                      } finally {
+                        setSaving(false);
+                      }
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 hover:bg-amber-100"
+                  >
+                    <span>Reset Sandi</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={async () => {
+                      const ok = window.confirm(
+                        `Yakin ingin menghapus akun Wali Santri "${g.full_name}" (${g.phone})?`
+                      );
+                      if (!ok) return;
+                      setSaving(true);
+                      try {
+                        const res = await fetch('/api/admin/guardians', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            action: 'delete',
+                            id: g.id,
+                            phone: g.phone,
+                          }),
+                        });
+                        const json = await res.json();
+                        if (!res.ok) {
+                          setFeedback({ type: 'error', message: json.error || 'Gagal menghapus akun.' });
+                        } else {
+                          setLocalGuardians((prev) => prev.filter((item) => item.id !== g.id));
+                          setFeedback({ type: 'success', message: json.message });
+                          router.refresh();
+                        }
+                      } finally {
+                        setSaving(false);
+                      }
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-600 hover:bg-rose-100"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                    <span>Hapus</span>
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
     );

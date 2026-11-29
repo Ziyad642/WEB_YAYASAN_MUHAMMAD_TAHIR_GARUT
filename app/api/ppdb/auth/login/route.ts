@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    let accountExists = findApplicantUser(identifier);
+    let accountExists = await findApplicantUser(identifier);
     if (!accountExists && body.cachedUser && typeof body.cachedUser === 'object') {
       const cu = body.cachedUser;
       if (
@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const applicant = verifyApplicantCredentials(identifier, password);
+    const applicant = await verifyApplicantCredentials(identifier, password);
     if (!applicant) {
       return NextResponse.json(
         { error: 'Kata sandi tidak cocok. Silakan periksa kembali atau klik "Lupa sandi?".' },

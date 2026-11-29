@@ -1,4 +1,5 @@
 import { getAllowedUnitIds } from '@/lib/auth/session';
+import { getAllGuardianAccounts, type ApplicantAccount } from '@/lib/auth/applicant-store';
 import { getStoredAdminUsers } from '@/lib/auth/admin-users';
 import {
   DEFAULT_ACADEMIC_YEARS,
@@ -193,6 +194,7 @@ export interface AdminDashboardPayload {
     role_name: string;
     unit_names: string[];
   }>;
+  guardians?: Omit<ApplicantAccount, 'password'>[];
   auditLogs: Array<{
     id: string;
     actor_email: string;
@@ -262,6 +264,7 @@ export async function getAdminDashboardData(
       admissionPeriods: storedPeriods,
       syncLogs: MOCK_SYNC_LOGS,
       users: profile.role === 'super_admin' ? normalizedUsers : [],
+      guardians: (await getAllGuardianAccounts()).map(({ password: _p, ...rest }) => rest),
       auditLogs: profile.role === 'super_admin' ? MOCK_AUDIT_LOGS : [],
     };
   }
@@ -438,6 +441,7 @@ export async function getAdminDashboardData(
     admissionPeriods: filterByUnit((periodsRes.data as AdmissionPeriod[]) ?? []),
     syncLogs: scopedSyncLogs,
     users: normalizedUsers,
+    guardians: (await getAllGuardianAccounts()).map(({ password: _p, ...rest }) => rest),
     auditLogs: (auditRes.data as AdminDashboardPayload['auditLogs']) ?? [],
   };
 }

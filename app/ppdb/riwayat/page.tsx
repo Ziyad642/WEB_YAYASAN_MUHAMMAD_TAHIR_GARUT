@@ -20,7 +20,7 @@ export default async function ApplicantRiwayatPage() {
     redirect('/ppdb/masuk?redirect=/ppdb/riwayat');
   }
 
-  const admissions = getApplicantAdmissions(applicant);
+  const admissions = await getApplicantAdmissions(applicant);
 
   return (
     <PublicShell>

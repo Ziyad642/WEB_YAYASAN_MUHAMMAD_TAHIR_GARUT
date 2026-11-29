@@ -81,7 +81,7 @@ export function AdminDashboardShell({
       const time = new Date(a.submitted_at).getTime();
       return !isNaN(time) && time >= sevenDaysAgo;
     }).length;
-    const pending = data.admissions.filter((a) => a.status === 'menunggu_verifikasi').length;
+    const pending = data.admissions.filter((a) => ['menunggu_verifikasi', 'sedang_diverifikasi', 'perlu_perbaikan'].includes(a.status)).length;
     const accepted = data.admissions.filter((a) => a.status === 'diterima').length;
     return { total, newApplicants, pending, accepted };
   }, [data.admissions]);

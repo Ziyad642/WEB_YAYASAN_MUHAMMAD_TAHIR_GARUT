@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const result = resetApplicantPassword(identifier, newPassword);
+    const result = await resetApplicantPassword(identifier, newPassword);
     if (!result.success) {
       return NextResponse.json({ error: result.error || 'Gagal mereset kata sandi.' }, { status: 400 });
     }
