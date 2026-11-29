@@ -119,13 +119,6 @@ export async function getAllGuardianAccounts(): Promise<ApplicantAccount[]> {
     } catch {}
   }
 
-  for (const local of getApplicants()) {
-    const key = normalizePhoneNumber(local.phone) || local.id;
-    if (!map.has(key)) {
-      map.set(key, local);
-    }
-  }
-
   return Array.from(map.values()).sort(
     (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
   );
