@@ -137,6 +137,8 @@ export async function POST(request: NextRequest) {
           revalidatePath('/');
           revalidatePath('/berita');
           revalidatePath('/admin/dashboard');
+
+          // Profile and unit access insertion handled only on admin user creation
           return NextResponse.json({ success: true, message: 'Berita berhasil dihapus.' });
         }
         const parsed = newsSchema.safeParse(payload);
@@ -158,6 +160,8 @@ export async function POST(request: NextRequest) {
           revalidatePath('/');
           revalidatePath('/berita');
           revalidatePath('/admin/dashboard');
+
+          // Profile and unit access insertion handled only on admin user creation
           return NextResponse.json({ success: true, id: newItem.id });
         }
         if (action === 'update' && id) {
@@ -169,6 +173,8 @@ export async function POST(request: NextRequest) {
           revalidatePath('/');
           revalidatePath('/berita');
           revalidatePath('/admin/dashboard');
+
+          // Profile and unit access insertion handled only on admin user creation
           return NextResponse.json({ success: true });
         }
       }
@@ -181,6 +187,8 @@ export async function POST(request: NextRequest) {
           revalidatePath('/');
           revalidatePath('/agenda');
           revalidatePath('/admin/dashboard');
+
+          // Profile and unit access insertion handled only on admin user creation
           return NextResponse.json({ success: true });
         }
         const parsed = eventSchema.safeParse(payload);
@@ -200,6 +208,8 @@ export async function POST(request: NextRequest) {
           revalidatePath('/');
           revalidatePath('/agenda');
           revalidatePath('/admin/dashboard');
+
+          // Profile and unit access insertion handled only on admin user creation
           return NextResponse.json({ success: true, id: newItem.id });
         }
         if (action === 'update' && id) {
@@ -211,6 +221,8 @@ export async function POST(request: NextRequest) {
           revalidatePath('/');
           revalidatePath('/agenda');
           revalidatePath('/admin/dashboard');
+
+          // Profile and unit access insertion handled only on admin user creation
           return NextResponse.json({ success: true });
         }
       }
@@ -223,6 +235,8 @@ export async function POST(request: NextRequest) {
           revalidatePath('/');
           revalidatePath('/galeri');
           revalidatePath('/admin/dashboard');
+
+          // Profile and unit access insertion handled only on admin user creation
           return NextResponse.json({ success: true });
         }
         const parsed = gallerySchema.safeParse(payload);
@@ -242,6 +256,8 @@ export async function POST(request: NextRequest) {
           revalidatePath('/');
           revalidatePath('/galeri');
           revalidatePath('/admin/dashboard');
+
+          // Profile and unit access insertion handled only on admin user creation
           return NextResponse.json({ success: true, id: newItem.id });
         }
         if (action === 'update' && id) {
@@ -253,6 +269,8 @@ export async function POST(request: NextRequest) {
           revalidatePath('/');
           revalidatePath('/galeri');
           revalidatePath('/admin/dashboard');
+
+          // Profile and unit access insertion handled only on admin user creation
           return NextResponse.json({ success: true });
         }
       }
@@ -264,6 +282,8 @@ export async function POST(request: NextRequest) {
           saveStoredTeachers(currentTeachers.filter((t) => t.id !== id));
           revalidatePath('/');
           revalidatePath('/admin/dashboard');
+
+          // Profile and unit access insertion handled only on admin user creation
           return NextResponse.json({ success: true });
         }
         const parsed = teacherSchema.safeParse(payload);
@@ -281,6 +301,8 @@ export async function POST(request: NextRequest) {
           saveStoredTeachers([...currentTeachers, newItem as any]);
           revalidatePath('/');
           revalidatePath('/admin/dashboard');
+
+          // Profile and unit access insertion handled only on admin user creation
           return NextResponse.json({ success: true, id: newItem.id });
         }
       }
@@ -298,6 +320,8 @@ export async function POST(request: NextRequest) {
           revalidatePath('/');
           revalidatePath('/ppdb');
           revalidatePath('/admin/dashboard');
+
+          // Profile and unit access insertion handled only on admin user creation
           return NextResponse.json({
             success: true,
             data: updated,
@@ -321,6 +345,8 @@ export async function POST(request: NextRequest) {
           revalidatePath('/');
           revalidatePath('/ppdb');
           revalidatePath('/admin/dashboard');
+
+          // Profile and unit access insertion handled only on admin user creation
           return NextResponse.json({
             success: true,
             id: newPeriod.id,
@@ -343,11 +369,15 @@ export async function POST(request: NextRequest) {
             );
           }
           revalidatePath('/admin/dashboard');
+
+          // Profile and unit access insertion handled only on admin user creation
           return NextResponse.json({ success: true, message: 'Akun pengelola berhasil dihapus.' });
         }
         if (action === 'update' && id && payload) {
           const updated = updateStoredAdminUser(id, payload);
           revalidatePath('/admin/dashboard');
+
+          // Profile and unit access insertion handled only on admin user creation
           return NextResponse.json({
             success: true,
             data: updated,
@@ -409,6 +439,8 @@ export async function POST(request: NextRequest) {
           });
 
           revalidatePath('/admin/dashboard');
+
+          // Profile and unit access insertion handled only on admin user creation
           return NextResponse.json({
             success: true,
             id: newUser.id,
